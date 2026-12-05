@@ -30,9 +30,6 @@ import {
   EnhancedFeatures,
   EnhancedFeaturesPrivate,
 } from "@/components/enhanced/EnhancedFeatures";
-import { useAdvancedSearch } from "@/hooks/useAdvancedSearch";
-import { AdvancedSearchModal } from "@/components/enhanced/AdvancedSearchModal";
-import type { AdvancedSearchState } from "@/types/advancedSearch";
 const HomePage = lazy(() => import("@/pages/Home"));
 const InstancePage = lazy(() => import("@/pages/instance"));
 const NotFoundPage = lazy(() => import("@/pages/NotFound"));
@@ -43,31 +40,17 @@ const homeScrollState = {
 };
 
 const AppRoutes = ({
-  searchTerm,
-  setSearchTerm,
   isSettingsOpen,
   setIsSettingsOpen,
   headerRef,
   headerHeight,
   footerHeight,
-  advancedSearchState,
-  enableAdvancedSearch,
-  isAdvancedSearchActive,
-  onOpenAdvancedSearch,
-  onClearAdvancedSearch,
 }: {
-  searchTerm: string;
-  setSearchTerm: (term: string) => void;
   isSettingsOpen: boolean;
   setIsSettingsOpen: (isOpen: boolean) => void;
   headerRef: React.RefObject<HTMLElement | null>;
   headerHeight: number;
   footerHeight: number;
-  advancedSearchState: AdvancedSearchState | null;
-  enableAdvancedSearch: boolean;
-  isAdvancedSearchActive: boolean;
-  onOpenAdvancedSearch: () => void;
-  onClearAdvancedSearch: () => void;
 }) => {
   const location = useLocation();
   const {
@@ -78,7 +61,7 @@ const AppRoutes = ({
     selectedGroup,
     setSelectedGroup,
     handleSort,
-  } = useNodeListCommons(searchTerm, advancedSearchState);
+  } = useNodeListCommons();
   const { statusCardsVisibility, setStatusCardsVisibility } = useTheme();
   const { enableGroupedBar, selectedHeaderStyle, selectedFooterStyle } =
     useAppConfig();
@@ -128,13 +111,8 @@ const AppRoutes = ({
     <>
       <Header
         ref={headerRef}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
         setIsSettingsOpen={setIsSettingsOpen}
         isSettingsOpen={isSettingsOpen}
-        enableAdvancedSearch={enableAdvancedSearch}
-        isAdvancedSearchActive={isAdvancedSearchActive}
-        onOpenAdvancedSearch={onOpenAdvancedSearch}
         {...statsBarProps}
       />
       <div className="flex-1 min-h-0">
@@ -161,16 +139,12 @@ const AppRoutes = ({
                             : 0,
                       }}>
                       <HomePage
-                        searchTerm={searchTerm}
-                        setSearchTerm={setSearchTerm}
                         filteredNodes={filteredNodes}
                         selectedGroup={selectedGroup}
                         setSelectedGroup={setSelectedGroup}
                         stats={stats}
                         groups={groups}
                         handleSort={handleSort}
-                        isAdvancedSearchActive={isAdvancedSearchActive}
-                        onClearAdvancedSearch={onClearAdvancedSearch}
                       />
                     </main>
                     {selectedFooterStyle === "followContent" && (
@@ -229,20 +203,14 @@ const AppRoutes = ({
 };
 
 export const AppContent = () => {
-  const { siteStatus, mainWidth, selectedFooterStyle, enableAdvancedSearch } = useAppConfig();
+  const { siteStatus, mainWidth, selectedFooterStyle } = useAppConfig();
   const { appearance, color } = useTheme();
-  const [searchTerm, setSearchTerm] = useState("");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const isMobile = useIsMobile();
   const footerRef = useRef<HTMLElement | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const headerRef = useRef<HTMLElement | null>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-
-  // 高级搜索 hook（必须无条件调用，遵循 React hooks 规则）
-  const advancedSearch = useAdvancedSearch();
-  const isAuthenticated =
-    siteStatus === "authenticated" || siteStatus === "private-authenticated";
 
   useEffect(() => {
     const header = headerRef.current;
@@ -325,24 +293,11 @@ export const AppContent = () => {
               </>
             ) : (
               <AppRoutes
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
                 isSettingsOpen={isSettingsOpen}
                 setIsSettingsOpen={setIsSettingsOpen}
                 headerRef={headerRef}
                 headerHeight={headerHeight}
                 footerHeight={footerHeight}
-                advancedSearchState={
-                  enableAdvancedSearch && advancedSearch.isSearchApplied
-                    ? advancedSearch.confirmedState
-                    : null
-                }
-                enableAdvancedSearch={enableAdvancedSearch}
-                isAdvancedSearchActive={
-                  enableAdvancedSearch && advancedSearch.isSearchApplied
-                }
-                onOpenAdvancedSearch={() => advancedSearch.setIsModalOpen(true)}
-                onClearAdvancedSearch={() => advancedSearch.resetSearch()}
               />
             )}
             {selectedFooterStyle !== "followContent" &&
@@ -359,19 +314,6 @@ export const AppContent = () => {
           <EnhancedFeaturesPrivate />
         ) : (
           <EnhancedFeatures />
-        )}
-        {/* 高级搜索模态框 */}
-        {enableAdvancedSearch && advancedSearch.isModalOpen && (
-          <AdvancedSearchModal
-            state={advancedSearch.state}
-            setState={advancedSearch.setState}
-            onSearch={advancedSearch.executeSearch}
-            onReset={advancedSearch.resetSearch}
-            onClose={() => advancedSearch.setIsModalOpen(false)}
-            isAuthenticated={isAuthenticated}
-            validationErrors={advancedSearch.validationErrors}
-            setValidationErrors={advancedSearch.setValidationErrors}
-          />
         )}
       </DynamicContent>
     </Theme>

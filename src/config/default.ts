@@ -25,8 +25,6 @@ export interface ConfigOptions {
   logoShape: LogoShapeType;
   enableTitle: boolean;
   titleText: string;
-  enableSearchButton: boolean;
-  enableAdvancedSearch: boolean;
   enableAdminButton: boolean;
   enableViewModeSwitcher: boolean;
   enableThemeColorSwitcher: boolean;
@@ -44,7 +42,7 @@ export interface ConfigOptions {
   enableSwap: boolean;
   isShowHWBarInCard: boolean;
   isShowValueUnderProgressBar: boolean;
-  selectTrafficProgressStyle: "circular" | "linear";
+  selectTrafficProgressStyle: "compact" | "linear" | "circular";
   enableListItemProgressBar: boolean;
   gridExpiredAtDisplay: DisplayMode;
   gridUptimeDisplay: DisplayMode;
@@ -117,16 +115,14 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   logoShape: "circle",
   enableTitle: true,
   titleText: "",
-  enableSearchButton: true,
-  enableAdvancedSearch: true,
   enableAdminButton: true,
   enableViewModeSwitcher: true,
   enableThemeColorSwitcher: true,
   enableLanguageSwitcher: true,
   enableStatsBar: true,
-  enableSortControl: true,
+  enableSortControl: false,
   statusCardsVisibility:
-    "currentTime:true,currentOnline:true,regionOverview:true,trafficOverview:true,networkSpeed:true,assetValue:true,monthlyExpense:true",
+    "currentTime:false,currentOnline:true,regionOverview:true,trafficOverview:true,networkSpeed:true,assetValue:false,monthlyExpense:false",
   isShowStatsInHeader: false,
   enableGroupedBar: true,
   mergeGroupsWithStats: false,
@@ -134,13 +130,13 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   isOfflineNodesBehind: false,
   selectedDefaultView: "grid",
   selectMobileDefaultView: "grid",
-  enableSwap: true,
-  isShowHWBarInCard: true,
-  isShowValueUnderProgressBar: true,
-  selectTrafficProgressStyle: "circular",
+  enableSwap: false,
+  isShowHWBarInCard: false,
+  isShowValueUnderProgressBar: false,
+  selectTrafficProgressStyle: "compact",
   enableListItemProgressBar: true,
-  gridExpiredAtDisplay: "hideUnset",
-  gridUptimeDisplay: "hideUnset",
+  gridExpiredAtDisplay: "hideAll",
+  gridUptimeDisplay: "hideAll",
   tableExpiredAtDisplay: "hideUnset",
   tableUptimeDisplay: "hideUnset",
   compactExpiredAtDisplay: "hideUnset",
@@ -159,12 +155,12 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   pingChartMaxPoints: 0,
   monitorNodeSortMode: "weight_asc",
   monitorNodeCustomOrder: "",
-  enableWelcomeBubble: true,
+  enableWelcomeBubble: false,
   welcomeBubbleSiteName: "",
   welcomeBubbleLogoUrl: "./assets/logo.png",
   welcomeBubbleLogoShape: "circle",
-  enableFinanceWidget: true,
-  enableEarthGlobe: true,
+  enableFinanceWidget: false,
+  enableEarthGlobe: false,
   earthGlobeLogoUrl: "./assets/logo.png",
   earthGlobeLogoShape: "circle",
   earthLightBgImage: "",
@@ -172,7 +168,7 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   earthLightGlobeImage: "//upload.wikimedia.org/wikipedia/commons/0/04/Solarsystemscope_texture_8k_earth_daymap.jpg",
   earthDarkGlobeImage: "//upload.wikimedia.org/wikipedia/commons/b/b3/Solarsystemscope_texture_8k_earth_nightmap.jpg",
   enableSoloPlay: false,
-  enableScrollHelpers: true,
+  enableScrollHelpers: false,
   enableAnnouncement: false,
   announcementLogoUrl: "./assets/logo.png",
   announcementLogoShape: "circle",

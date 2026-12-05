@@ -25,7 +25,7 @@ interface NodeTableProps {
   nodes: NodeData[];
   enableSwap: boolean;
   enableListItemProgressBar: boolean;
-  selectTrafficProgressStyle: "circular" | "linear";
+  selectTrafficProgressStyle: "compact" | "linear" | "circular";
 }
 
 export const NodeTable = ({
@@ -71,7 +71,7 @@ interface NodeTableRowProps {
   node: NodeData;
   enableSwap: boolean;
   enableListItemProgressBar: boolean;
-  selectTrafficProgressStyle: "circular" | "linear";
+  selectTrafficProgressStyle: "compact" | "linear" | "circular";
 }
 
 const NodeTableRow = ({
@@ -363,7 +363,7 @@ const NodeTableRow = ({
                   </div>
                 )}
               </div>
-              {trafficLimitEnabled && isOnline && stats && (
+              {selectTrafficProgressStyle === "circular" && trafficLimitEnabled && isOnline && stats && (
                 <div>
                   <CircleProgress
                     value={trafficLimitInfinite ? 0 : trafficPercentage}

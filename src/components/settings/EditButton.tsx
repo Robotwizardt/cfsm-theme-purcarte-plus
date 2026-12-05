@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontal } from "lucide-react";
+import { Palette } from "lucide-react";
 
 interface EditButtonProps {
   onClick: () => void;
@@ -8,7 +8,7 @@ interface EditButtonProps {
 const EditButton = ({ onClick }: EditButtonProps) => {
   return (
     <Button onClick={onClick} variant="ghost" size="icon">
-      <SlidersHorizontal className="h-5 w-5" />
+      <Palette className="h-5 w-5" />
     </Button>
   );
 };

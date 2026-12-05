@@ -515,44 +515,6 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
     }
   },
   {
-    "key": "enableSearchButton",
-    "name": {
-      "zh-CN": "启用搜索按钮",
-      "zh-TW": "啟用搜索按鈕",
-      "en": "Enable Search Button",
-      "ja": "検索ボタンを有効化",
-      "id": "Aktifkan Tombol Pencarian"
-    },
-    "type": "switch",
-    "default": true,
-    "help": {
-      "zh-CN": "启用后默认在标题栏右侧显示搜索按钮",
-      "zh-TW": "啟用後默認在標題欄右側顯示搜索按鈕",
-      "en": "Enable to show search button on the right side of the header.",
-      "ja": "有効にすると、ヘッダーの右側に検索ボタンが表示されます。",
-      "id": "Aktifkan untuk menampilkan tombol pencarian di sisi kanan header."
-    }
-  },
-  {
-    "key": "enableAdvancedSearch",
-    "name": {
-      "zh-CN": "启用高级搜索",
-      "zh-TW": "啟用進階搜尋",
-      "en": "Enable Advanced Search",
-      "ja": "高度な検索を有効化",
-      "id": "Aktifkan Pencarian Lanjutan"
-    },
-    "type": "switch",
-    "default": true,
-    "help": {
-      "zh-CN": "启用后将在搜索区域旁显示高级搜索按钮，支持多条件筛选、URL参数同步等功能",
-      "zh-TW": "啟用後將在搜尋區域旁顯示進階搜尋按鈕，支援多條件篩選、URL參數同步等功能",
-      "en": "Enable to show advanced search button next to the search bar. Supports multi-condition filtering and URL parameter sync.",
-      "ja": "有効にすると、検索バーの横に高度な検索ボタンが表示されます。複数条件フィルタリングとURLパラメータ同期をサポートします。",
-      "id": "Aktifkan untuk menampilkan tombol pencarian lanjutan di samping bilah pencarian. Mendukung penyaringan multi-kondisi dan sinkronisasi parameter URL."
-    }
-  },
-  {
     "key": "enableAdminButton",
     "name": {
       "zh-CN": "启用管理按钮",
@@ -667,7 +629,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Kontrol Pengurutan"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "在统计栏添加排序控制下拉菜单（流量/网速排序）",
       "zh-TW": "在統計欄添加排序控制下拉菜單（流量/網速排序）",
@@ -686,7 +648,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Visibilitas Kartu Status"
     },
     "type": "string",
-    "default": "currentTime:true,currentOnline:true,regionOverview:true,trafficOverview:true,networkSpeed:true,assetValue:true,monthlyExpense:true",
+    "default": "currentTime:false,currentOnline:true,regionOverview:true,trafficOverview:true,networkSpeed:true,assetValue:false,monthlyExpense:false",
     "help": {
       "zh-CN": "控制状态卡片的显示与隐藏，格式为 卡片名称:true/false，逗号分隔",
       "zh-TW": "控制狀態卡片的顯示與隱藏，格式為 卡片名稱:true/false，逗號分隔",
@@ -840,7 +802,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Tampilan SWAP"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后默认显示 SWAP 信息",
       "zh-TW": "啟用後默認顯示 SWAP 信息",
@@ -859,7 +821,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Tampilkan Info Hardware di Kartu"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在节点卡片中显示硬件信息栏（CPU、内存和硬盘）",
       "zh-TW": "啟用後將在節點卡片中顯示硬件信息欄（CPU、內存和硬盤）",
@@ -878,7 +840,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Tampilkan Nilai di Bawah Progress Bar"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在内存、SWAP、硬盘进度条下方显示实际数值",
       "zh-TW": "啟用後將在內存、SWAP、硬盤進度條下方顯示實際數值",
@@ -897,14 +859,14 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Gaya Progress Lalu Lintas"
     },
     "type": "select",
-    "options": "circular,linear",
-    "default": "circular",
+    "options": "compact,linear,circular",
+    "default": "compact",
     "help": {
-      "zh-CN": "设置流量进度条样式为 circular（环形）或 linear（线形）",
-      "zh-TW": "設置流量進度條樣式為 circular（環形）或 linear（線形）",
-      "en": "Set traffic progress style to Circular or Linear.",
-      "ja": "通信量バーのスタイルを円形（Circular）または線形（Linear）に設定します。",
-      "id": "Atur gaya progress lalu lintas ke Lingkaran atau Linier."
+      "zh-CN": "设置流量样式为 compact（简洁单行）、linear（线形）或 circular（环形）",
+      "zh-TW": "設置流量樣式為 compact（簡潔單行）、linear（線形）或 circular（環形）",
+      "en": "Set traffic style to Compact, Linear, or Circular.",
+      "ja": "通信量スタイルをコンパクト（Compact）、線形（Linear）、または円形（Circular）に設定します。",
+      "id": "Atur gaya lalu lintas ke Ringkas, Linier, atau Lingkaran."
     }
   },
   {
@@ -937,7 +899,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
     },
     "type": "select",
     "options": "show,hideAll,hideUnset",
-    "default": "hideUnset",
+    "default": "hideAll",
     "help": {
       "zh-CN": "控制网格视图中到期时间的显示：show（显示）、hideAll（隐藏全部）、hideUnset（隐藏未设置）",
       "zh-TW": "控制網格視圖中到期時間的顯示：show（顯示）、hideAll（隱藏全部）、hideUnset（隱藏未設置）",
@@ -957,7 +919,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
     },
     "type": "select",
     "options": "show,hideAll,hideUnset",
-    "default": "hideUnset",
+    "default": "hideAll",
     "help": {
       "zh-CN": "控制网格视图中在线时间的显示：show（显示）、hideAll（隐藏全部）、hideUnset（隐藏未设置/离线）",
       "zh-TW": "控制網格視圖中在線時間的顯示：show（顯示）、hideAll（隱藏全部）、hideUnset（隱藏未設置/離線）",
@@ -1354,7 +1316,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Gelembung Selamat Datang"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在页面左下角显示欢迎气泡，展示访客信息",
       "zh-TW": "啟用後將在頁面左下角顯示歡迎氣泡，展示訪客信息",
@@ -1431,7 +1393,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Statistik Aset"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在标题栏显示资产统计入口按钮，可查看服务器总价值、月均支出、剩余价值等信息",
       "zh-TW": "啟用後將在標題欄顯示資產統計入口按鈕，可查看伺服器總價值、月均支出、剩餘價值等資訊",
@@ -1450,7 +1412,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Globe Bumi"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在标题栏显示 3D 地球入口按钮，可查看服务器地理分布",
       "zh-TW": "啟用後將在標題欄顯示 3D 地球入口按鈕，可查看伺服器地理分佈",
@@ -1603,7 +1565,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Aktifkan Pembantu Scroll"
     },
     "type": "switch",
-    "default": true,
+    "default": false,
     "help": {
       "zh-CN": "启用后将在页面右下角显示滚动到顶部/底部辅助按钮",
       "zh-TW": "啟用後將在頁面右下角顯示滾動到頂部/底部輔助按鈕",

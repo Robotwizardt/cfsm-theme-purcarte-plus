@@ -11,17 +11,13 @@ import { useLiveData } from "@/contexts/LiveDataContext";
 import type { NodeDataContextType } from "@/contexts/NodeDataContext";
 import type { LiveDataContextType } from "@/contexts/LiveDataContext";
 import { useLocale, useAppConfig } from "@/config/hooks";
-import type { AdvancedSearchState } from "@/types/advancedSearch";
-import { isStateDefault } from "@/types/advancedSearch";
-import { applyAdvancedFilters } from "@/hooks/useAdvancedSearchFilter";
-import { useExchangeRates } from "@/components/enhanced/useExchangeRates";
 
 type SortKey = "trafficUp" | "trafficDown" | "speedUp" | "speedDown" | null;
 type SortOrder = "asc" | "desc";
 
 export const ALL_GROUP = "__all__";
 
-export const useNodeListCommons = (searchTerm: string, advancedSearchState?: AdvancedSearchState | null) => {
+export const useNodeListCommons = () => {
   const {
     nodes: staticNodes,
     cfsmStats,
@@ -30,8 +26,7 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
     getGroups,
   } = useNodeData() as NodeDataContextType;
   const { liveData } = useLiveData() as LiveDataContextType;
-  const { isOfflineNodesBehind, defaultSelectedGroup, freeTag } = useAppConfig();
-  const { rates } = useExchangeRates();
+  const { isOfflineNodesBehind, defaultSelectedGroup } = useAppConfig();
   const [selectedGroup, setSelectedGroup] = useState(
     defaultSelectedGroup || ALL_GROUP
   );
@@ -67,22 +62,11 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
   );
 
   const filteredNodes = useMemo(() => {
-    // 先按分组过滤
-    let nodes = combinedNodes.filter(
+    const nodes = combinedNodes.filter(
       (node: NodeData & { stats?: any }) =>
         selectedGroup === ALL_GROUP ||
         parseDelimitedTags(node.group).includes(selectedGroup)
     );
-
-    // 高级搜索激活时，使用高级过滤替代简单名称搜索
-    if (advancedSearchState && !isStateDefault(advancedSearchState)) {
-      nodes = applyAdvancedFilters(nodes, advancedSearchState, rates, freeTag) as typeof nodes;
-    } else {
-      // 简单搜索：名称模糊匹配
-      nodes = nodes.filter((node: NodeData) =>
-        node.name.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
 
     if (isOfflineNodesBehind || sortKey) {
       nodes.sort((a, b) => {
@@ -121,20 +105,13 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
   }, [
     combinedNodes,
     selectedGroup,
-    searchTerm,
-    advancedSearchState,
-    rates,
-    freeTag,
     sortKey,
     sortOrder,
     isOfflineNodesBehind,
   ]);
 
   const stats = useMemo(() => {
-    const isUnfiltered =
-      selectedGroup === ALL_GROUP &&
-      !searchTerm.trim() &&
-      (!advancedSearchState || isStateDefault(advancedSearchState));
+    const isUnfiltered = selectedGroup === ALL_GROUP;
     const useServerStatsSnapshot =
       isUnfiltered && cfsmStats && (!liveData || liveData === initialLiveData);
 
@@ -162,7 +139,7 @@ export const useNodeListCommons = (searchTerm: string, advancedSearchState?: Adv
         0
       ),
     };
-  }, [filteredNodes, selectedGroup, searchTerm, advancedSearchState, cfsmStats, liveData, initialLiveData]);
+  }, [filteredNodes, selectedGroup, cfsmStats, liveData, initialLiveData]);
 
   return {
     loading,
@@ -254,6 +231,20 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
 
   const priceTagIndex = price ? publicRemarkTagList.length : -1;
 
+  const customTagList = [
+    ...publicRemarkTagList,
+    ...(typeof node.tags === "string" ? parseDelimitedTags(node.tags) : []),
+  ];
+
+  const daysLeftBadgeText =
+    daysLeft === null
+      ? null
+      : daysLeft < 0
+      ? t("node.expired")
+      : daysLeft < 36500
+      ? t("node.daysLeft", { daysLeft })
+      : t("node.longTerm");
+
   const tagList = [
     ...publicRemarkTagList,
     ...(price ? [price] : []),
@@ -300,6 +291,7 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
     isOnline,
     isConfirmedOffline,
     tagList,
+    customTagList,
     priceTagIndex,
     cpuUsage,
     memUsage,
@@ -307,6 +299,8 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
     diskUsage,
     load,
     price,
+    daysLeft,
+    daysLeftBadgeText,
     expired_at,
     trafficPercentage,
     trafficLimitEnabled,

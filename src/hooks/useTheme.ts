@@ -38,13 +38,13 @@ export const ThemeContext = createContext<ThemeContextType>({
   viewMode: DEFAULT_CONFIG.selectedDefaultView as ViewModeType,
   setViewMode: () => {},
   statusCardsVisibility: {
-    currentTime: true,
+    currentTime: false,
     currentOnline: true,
     regionOverview: true,
     trafficOverview: true,
     networkSpeed: true,
-    assetValue: true,
-    monthlyExpense: true,
+    assetValue: false,
+    monthlyExpense: false,
   },
   setStatusCardsVisibility: () => {},
 });
@@ -150,13 +150,13 @@ export const useThemeManager = () => {
   const defaultViewMode = isMobile ? selectMobileDefaultView : selectedDefaultView;
   const defaultStatusCardsVisibility = useMemo(() => {
     const visibility: { [key: string]: boolean } = {
-      currentTime: true,
+      currentTime: false,
       currentOnline: true,
       regionOverview: true,
       trafficOverview: true,
       networkSpeed: true,
-      assetValue: true,
-      monthlyExpense: true,
+      assetValue: false,
+      monthlyExpense: false,
     };
     defaultstatusCardsVisibility.split(",").forEach((item) => {
       const [key, value] = item.split(":");

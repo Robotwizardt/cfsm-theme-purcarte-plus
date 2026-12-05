@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  cn,
   formatBytes,
   formatUptime,
   formatLastSeen,
@@ -8,7 +9,7 @@ import {
 } from "@/utils";
 import type { NodeData } from "@/types/node";
 import { Link } from "react-router-dom";
-import { CpuIcon, MemoryStickIcon, HardDriveIcon, Info } from "lucide-react";
+import { CpuIcon, MemoryStickIcon, HardDriveIcon } from "lucide-react";
 import Flag from "./Flag";
 import { Tag } from "../ui/tag";
 import { useNodeCommons } from "@/hooks/useNodeCommons";
@@ -25,7 +26,7 @@ import { FinancePriceTag } from "@/components/enhanced/FinancePriceTag";
 interface NodeGridContainerProps {
   nodes: NodeData[];
   enableSwap: boolean;
-  selectTrafficProgressStyle: "circular" | "linear";
+  selectTrafficProgressStyle: "compact" | "linear" | "circular";
 }
 
 export const NodeGridContainer = ({
@@ -43,13 +44,12 @@ export const NodeGridContainer = ({
 
   return (
     <NodeDisplayContainer nodes={nodes} viewType="grid">
-      {(node, onShowDetails) => (
+      {(node) => (
         <NodeGrid
           key={`${node.apiIndex ?? 0}:${node.uuid}`}
           node={node}
           enableSwap={enableSwap}
           selectTrafficProgressStyle={selectTrafficProgressStyle}
-          onShowDetails={onShowDetails}
         />
       )}
     </NodeDisplayContainer>
@@ -59,28 +59,27 @@ export const NodeGridContainer = ({
 interface NodeGridProps {
   node: NodeData;
   enableSwap: boolean;
-  selectTrafficProgressStyle: "circular" | "linear";
-  onShowDetails: () => void;
+  selectTrafficProgressStyle: "compact" | "linear" | "circular";
 }
 
 export const NodeGrid = ({
   node,
   enableSwap,
   selectTrafficProgressStyle,
-  onShowDetails,
 }: NodeGridProps) => {
   const [priceTagElement, setPriceTagElement] = useState<HTMLElement | null>(null);
   const {
     stats,
     isOnline,
     isConfirmedOffline,
-    tagList,
-    priceTagIndex,
+    customTagList,
     cpuUsage,
     memUsage,
     swapUsage,
     diskUsage,
-    load,
+    price,
+    daysLeft,
+    daysLeftBadgeText,
     expired_at,
     trafficPercentage,
     trafficLimitEnabled,
@@ -88,65 +87,107 @@ export const NodeGrid = ({
     showExpire,
     showTraffic,
   } = useNodeCommons(node);
-  const { isShowHWBarInCard, isShowValueUnderProgressBar, gridExpiredAtDisplay, gridUptimeDisplay, enableFinanceWidget } = useAppConfig();
+  const {
+    isShowHWBarInCard,
+    isShowValueUnderProgressBar,
+    gridExpiredAtDisplay,
+    gridUptimeDisplay,
+    enableFinanceWidget,
+  } = useAppConfig();
   const { t } = useLocale();
   const detailPath = `/server/${encodeURIComponent(node.uuid)}${
     node.apiIndex ? `?apiIndex=${node.apiIndex}` : ""
   }`;
-  const enhancedTagList = [
-    ...(node.ip_v4 === "1" ? ["IPv4"] : []),
-    ...(node.ip_v6 === "1" ? ["IPv6"] : []),
-    ...tagList,
-  ];
-  const adjustedPriceTagIndex =
-    priceTagIndex >= 0
-      ? priceTagIndex +
-        (node.ip_v4 === "1" ? 1 : 0) +
-        (node.ip_v6 === "1" ? 1 : 0)
-      : -1;
+  const ipStackLabel =
+    node.ip_v4 === "1" && node.ip_v6 === "1"
+      ? "IPV4/6"
+      : node.ip_v4 === "1"
+        ? "IPv4"
+        : node.ip_v6 === "1"
+          ? "IPv6"
+          : null;
+  const expiryToneClass =
+    daysLeft !== null && daysLeft <= 7
+      ? "text-red-500 font-medium"
+      : daysLeft !== null && daysLeft <= 15
+        ? "text-amber-600 dark:text-amber-400 font-medium"
+        : "text-secondary-foreground";
 
   return (
     <Card
       data-card-type="grid"
-      className={`flex flex-col mx-auto w-full max-w-sm ${
+      className={cn(
+        "flex flex-col mx-auto w-full max-w-sm",
         isConfirmedOffline
           ? "striped-bg-red-translucent-diagonal ring-2 ring-red-500/50"
           : ""
-      }`}>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+      )}>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
         <Link
           to={detailPath}
-          className="min-w-0 text-inherit transition-opacity duration-200 hover:opacity-80">
-          <div className="flex items-center gap-2">
-            <Flag flag={node.region} apiIndex={node.apiIndex}></Flag>
+          className="min-w-0 flex-1 text-inherit transition-opacity duration-200 hover:opacity-80">
+          <div className="flex items-center gap-2 min-w-0">
+            <Flag flag={node.region} apiIndex={node.apiIndex} />
             <img
               src={getOSImage(node.os, node.apiIndex)}
               alt={node.os}
-              className="w-6 h-6 object-contain flex-shrink-0"
+              className="w-5 h-5 object-contain shrink-0"
               loading="lazy"
             />
-            <CardTitle className="text-base font-bold truncate md:whitespace-normal md:break-words">{node.name}</CardTitle>
+            <CardTitle className="text-[15px] font-bold truncate">
+              {node.name}
+            </CardTitle>
           </div>
         </Link>
-        <button onClick={onShowDetails} className="flex-shrink-0">
-          <Info className="h-5 w-5" />
-        </button>
+        <span
+          className={cn(
+            "shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight",
+            isOnline
+              ? "border-emerald-500/60 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5"
+              : "border-red-500/60 text-red-500 bg-red-500/5"
+          )}>
+          {isOnline ? t("node.online") : t("node.offline")}
+        </span>
       </CardHeader>
-      <CardContent className="flex-grow space-y-2.5 text-sm text-nowrap">
-        <div className="flex flex-wrap gap-1" data-section="tags">
-          <Tag
-            tags={enhancedTagList}
-            getTagInteraction={({ index }) =>
-              enableFinanceWidget && index === adjustedPriceTagIndex
-                ? { ref: setPriceTagElement, className: "cursor-pointer" }
-                : undefined
-            }
-          />
-          <FinancePriceTag node={node} triggerElement={priceTagElement} />
+      <CardContent className="flex-grow space-y-2.5 text-sm">
+        <div
+          className="flex items-center justify-between gap-2 min-h-[20px]"
+          data-section="tags">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0 text-xs">
+            {price && (
+              <>
+                <span
+                  ref={enableFinanceWidget ? setPriceTagElement : undefined}
+                  className={cn(
+                    "inline-flex items-center gap-1 font-medium text-primary/90 tabular-nums whitespace-nowrap",
+                    enableFinanceWidget && "cursor-pointer hover:underline"
+                  )}>
+                  <span>💰</span>
+                  <span>{price}</span>
+                </span>
+                <FinancePriceTag node={node} triggerElement={priceTagElement} />
+              </>
+            )}
+            {showExpire && daysLeft !== null && daysLeftBadgeText && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 tabular-nums whitespace-nowrap",
+                  expiryToneClass
+                )}>
+                <span>📅</span>
+                <span>{daysLeftBadgeText}</span>
+              </span>
+            )}
+            {customTagList.length > 0 && <Tag tags={customTagList} />}
+          </div>
+          {ipStackLabel && (
+            <span className="shrink-0 rounded-md bg-(--accent-9) text-white px-2 py-0.5 text-[11px] font-semibold leading-tight tracking-tight">
+              {ipStackLabel}
+            </span>
+          )}
         </div>
-        <div className="border-t border-(--gray-a4)"></div>
         {isShowHWBarInCard && (
-          <div className="flex items-center justify-between px-1 text-xs font-medium whitespace-nowrap">
+          <div className="flex items-center justify-between px-1 text-xs font-medium whitespace-nowrap pt-0.5">
             <div className="flex items-center gap-1">
               <CpuIcon className="size-3.5 text-blue-600 flex-shrink-0" />
               <span className="tabular-nums">
@@ -166,18 +207,18 @@ export const NodeGrid = ({
         <div className="space-y-1.5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+              <span className="w-14 shrink-0 whitespace-nowrap text-xs font-medium text-secondary-foreground">
                 {t("node.cpu")}
               </span>
               <div className="flex-1 flex items-center gap-2">
-                <ProgressBar value={cpuUsage} />
-                <span className="w-9 text-right text-xs font-medium tabular-nums">
-                  {cpuUsage.toFixed(0)}%
+                <ProgressBar value={cpuUsage} h="h-1.5" />
+                <span className="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums">
+                  {isOnline ? `${cpuUsage.toFixed(2)}%` : t("node.notAvailable")}
                 </span>
               </div>
             </div>
             {isShowValueUnderProgressBar && (
-              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-16 tabular-nums">
                 <span>
                   {node.cpu_cores} {t("node.cores")}
                 </span>
@@ -186,18 +227,18 @@ export const NodeGrid = ({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+              <span className="w-14 shrink-0 whitespace-nowrap text-xs font-medium text-secondary-foreground">
                 {t("node.mem")}
               </span>
               <div className="flex-1 flex items-center gap-2">
-                <ProgressBar value={memUsage} />
-                <span className="w-9 text-right text-xs font-medium tabular-nums">
-                  {memUsage.toFixed(0)}%
+                <ProgressBar value={memUsage} h="h-1.5" />
+                <span className="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums">
+                  {isOnline ? `${memUsage.toFixed(2)}%` : t("node.notAvailable")}
                 </span>
               </div>
             </div>
             {isShowValueUnderProgressBar && (
-              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-16 tabular-nums">
                 <span>
                   {stats ? `${formatBytes(stats.ram)}` : t("node.notAvailable")}
                 </span>
@@ -209,55 +250,45 @@ export const NodeGrid = ({
               </div>
             )}
           </div>
-          {enableSwap && (
+          {enableSwap && node.swap_total > 0 && (
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                <span className="w-14 shrink-0 whitespace-nowrap text-xs font-medium text-secondary-foreground">
                   {t("node.swap")}
                 </span>
                 <div className="flex-1 flex items-center gap-2">
-                  <ProgressBar value={swapUsage} />
-                  {node.swap_total > 0 ? (
-                    <span className="w-9 text-right text-xs font-medium tabular-nums">
-                      {swapUsage.toFixed(0)}%
-                    </span>
-                  ) : (
-                    <span className="w-9 text-right text-xs text-secondary-foreground/80">
-                      {t("node.off")}
-                    </span>
-                  )}
+                  <ProgressBar value={swapUsage} h="h-1.5" />
+                  <span className="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums">
+                    {isOnline ? `${swapUsage.toFixed(2)}%` : t("node.notAvailable")}
+                  </span>
                 </div>
               </div>
               {isShowValueUnderProgressBar && (
-                <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+                <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-16 tabular-nums">
                   <span>
                     {stats
                       ? `${formatBytes(stats.swap)}`
                       : t("node.notAvailable")}
                   </span>
-                  <span>
-                    {node.swap_total > 0
-                      ? `${formatBytes(node.swap_total)}`
-                      : t("node.notEnabled")}
-                  </span>
+                  <span>{formatBytes(node.swap_total)}</span>
                 </div>
               )}
             </div>
           )}
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+              <span className="w-14 shrink-0 whitespace-nowrap text-xs font-medium text-secondary-foreground">
                 {t("node.disk")}
               </span>
               <div className="flex-1 flex items-center gap-2">
-                <ProgressBar value={diskUsage} />
-                <span className="w-9 text-right text-xs font-medium tabular-nums">
-                  {diskUsage.toFixed(0)}%
+                <ProgressBar value={diskUsage} h="h-1.5" />
+                <span className="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums">
+                  {isOnline ? `${diskUsage.toFixed(2)}%` : t("node.notAvailable")}
                 </span>
               </div>
             </div>
             {isShowValueUnderProgressBar && (
-              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-16 tabular-nums">
                 <span>
                   {stats ? `${formatBytes(stats.disk)}` : t("node.notAvailable")}
                 </span>
@@ -272,23 +303,24 @@ export const NodeGrid = ({
           {showTraffic && selectTrafficProgressStyle === "linear" && (
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                <span className="w-14 shrink-0 whitespace-nowrap text-xs font-medium text-secondary-foreground">
                   {t("node.traffic")}
                 </span>
                 <div className="flex-1 flex items-center gap-2">
                   <ProgressBar
                     value={trafficLimitInfinite ? 0 : trafficPercentage}
+                    h="h-1.5"
                   />
-                  <span className="w-9 text-right text-xs font-medium tabular-nums">
+                  <span className="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium tabular-nums">
                     {trafficLimitInfinite
                       ? "∞"
                       : trafficLimitEnabled
-                      ? `${trafficPercentage.toFixed(0)}%`
+                      ? `${trafficPercentage.toFixed(2)}%`
                       : t("node.off")}
                   </span>
                 </div>
               </div>
-              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-16 tabular-nums">
                 <span>
                   {formatTrafficLimit(
                     node.traffic_limit,
@@ -309,43 +341,84 @@ export const NodeGrid = ({
             </div>
           )}
         </div>
-        <div className="border-t border-(--gray-a4)"></div>
-        <div data-section="traffic" className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="w-12 shrink-0 font-medium text-primary/90">
+        <div data-section="traffic" className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
+              {t("node.load")}
+            </span>
+            {isOnline && stats ? (
+              <div className="flex items-center justify-end gap-2 font-medium tabular-nums">
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  {stats.load.toFixed(2)}
+                </span>
+                <span className="text-primary">{stats.load5.toFixed(2)}</span>
+                <span className="text-sky-600 dark:text-sky-400">
+                  {stats.load15.toFixed(2)}
+                </span>
+              </div>
+            ) : (
+              <span className="tabular-nums text-right text-secondary-foreground">
+                {t("node.notAvailable")}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
               {t("node.network")}
             </span>
-            <div className="tabular-nums text-right">
-              <span>
-                {t("node.uploadPrefix")}{" "}
-                {stats
-                  ? formatBytes(stats.net_out, true)
-                  : t("node.notAvailable")}
+            <div className="flex items-center justify-end gap-2 font-medium tabular-nums text-right">
+              <span className="text-emerald-600 dark:text-emerald-400">
+                ▼ {stats ? formatBytes(stats.net_in, true) : t("node.notAvailable")}
               </span>
-              <span className="ml-2">
-                {t("node.downloadPrefix")}{" "}
-                {stats ? formatBytes(stats.net_in, true) : t("node.notAvailable")}
+              <span className="text-sky-600 dark:text-sky-400">
+                ▲ {stats ? formatBytes(stats.net_out, true) : t("node.notAvailable")}
               </span>
             </div>
           </div>
+          {showTraffic && selectTrafficProgressStyle === "compact" && (
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
+                {t("node.traffic")}
+              </span>
+              <div className="flex items-center justify-end gap-1.5 flex-wrap font-medium tabular-nums text-right">
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  ▼ {stats ? formatBytes(stats.net_total_down) : t("node.notAvailable")}
+                </span>
+                <span className="text-sky-600 dark:text-sky-400">
+                  ▲ {stats ? formatBytes(stats.net_total_up) : t("node.notAvailable")}
+                </span>
+                {trafficLimitEnabled && (
+                  <>
+                    <span className="text-secondary-foreground/60">/</span>
+                    <span className="text-amber-600 dark:text-amber-400">
+                      📦{" "}
+                      {trafficLimitInfinite
+                        ? "∞"
+                        : formatBytes(node.traffic_limit ?? 0)}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
           {showTraffic && selectTrafficProgressStyle === "circular" && (
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="w-12 shrink-0 font-medium text-primary/90">
+              <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
                 {t("node.traffic")}
               </span>
               <div className="flex-1 flex items-center justify-end gap-2.5 min-w-0 tabular-nums">
                 <div className="text-right leading-snug space-y-0.5 min-w-0">
                   <div>
-                    <span>
-                      {t("node.uploadPrefix")}{" "}
-                      {stats
-                        ? formatBytes(stats.net_total_up)
-                        : t("node.notAvailable")}
-                    </span>
-                    <span className="ml-2">
-                      {t("node.downloadPrefix")}{" "}
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      ▼{" "}
                       {stats
                         ? formatBytes(stats.net_total_down)
+                        : t("node.notAvailable")}
+                    </span>
+                    <span className="ml-2 text-sky-600 dark:text-sky-400">
+                      ▲{" "}
+                      {stats
+                        ? formatBytes(stats.net_total_up)
                         : t("node.notAvailable")}
                     </span>
                   </div>
@@ -373,12 +446,6 @@ export const NodeGrid = ({
               </div>
             </div>
           )}
-          <div className="flex items-center justify-between text-xs">
-            <span className="w-12 shrink-0 font-medium text-primary/90">
-              {t("node.load")}
-            </span>
-            <span className="tabular-nums text-right">{load}</span>
-          </div>
         </div>
         {(() => {
           const showExpiry =

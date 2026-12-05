@@ -141,8 +141,7 @@ function calculateFinanceData(
 export function FinanceWidget() {
   const { nodes } = useNodeData();
   const { t } = useLocale();
-  const { enableSearchButton, enableAdvancedSearch, freeTag } = useAppConfig();
-  const isAdvancedSearchEnabled = enableSearchButton && enableAdvancedSearch;
+  const { freeTag } = useAppConfig();
   const configuredFreeTag = normalizeFreeTag(freeTag);
   const [isOpen, setIsOpen] = useState(false);
   const [userCurrency, setUserCurrency] = useState<string>(
@@ -183,16 +182,11 @@ export function FinanceWidget() {
     };
     window.addEventListener("open-server-trade-modal", handler);
     return () => window.removeEventListener("open-server-trade-modal", handler);
-  }, [nodes, isAdvancedSearchEnabled]);
+  }, [nodes]);
 
   // 从 URL 加载交易模态框参数（仅在首次加载时执行）
   useEffect(() => {
     if (urlTradeHandled.current || nodes.length === 0) return;
-    // 如果没有同时开启【搜索按钮】和【高级搜索】，直接中止，不打开交易面板
-    if (!isAdvancedSearchEnabled) {
-      urlTradeHandled.current = true;
-      return;
-    }
     const params = new URLSearchParams(window.location.search);
     const tmCur = params.get("tm_cur");
     const tmDate = params.get("tm_date");
@@ -218,7 +212,7 @@ export function FinanceWidget() {
         setTradeNode(targetNode);
       }
     }
-  }, [nodes, isAdvancedSearchEnabled]);
+  }, [nodes]);
 
   const financeData = useMemo(
     () => calculateFinanceData(nodes, rates, excludeFree, sortBy, t, configuredFreeTag),
