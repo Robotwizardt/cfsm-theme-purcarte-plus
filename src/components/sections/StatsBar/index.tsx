@@ -340,81 +340,65 @@ export const StatsBar = (props: StatsBarProps) => {
   }
 
   return (
-    <Card className="p-0 overflow-hidden my-3">
+    <Card className="p-0 overflow-hidden">
       <div
         className={cn(
-          "grid divide-y lg:divide-y-0 lg:divide-x divide-white/35 dark:divide-white/10 text-center",
+          "grid divide-y lg:divide-y-0 lg:divide-x divide-(--cfsm-divider) text-center",
           showRemainingValue ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"
         )}>
-        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-[11px] font-medium text-secondary-foreground">
+        <div className="px-4 py-3.5 flex flex-col items-center justify-center gap-1.5">
+          <span className="text-xs font-medium tracking-wider text-primary">
             {t("statsBar.servers", { defaultValue: "服务器" })}
           </span>
-          <div className="text-sm font-semibold tabular-nums">
+          <div className="text-[16px] font-bold tabular-nums">
             {loading ? (
               "..."
             ) : (
               <div className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-primary">
-                  <span className="size-1.5 rounded-full bg-emerald-500/85" />
-                  <span>
-                    {t("node.online")} {stats.onlineCount}
-                  </span>
+                <span className="text-(--cfsm-green)">
+                  {t("node.online")}:{stats.onlineCount}
                 </span>
-                <span className="text-secondary-foreground/40 font-normal">/</span>
-                <span
-                  className={
-                    offlineCount > 0
-                      ? "text-rose-600/90 dark:text-rose-400/90"
-                      : "text-secondary-foreground"
-                  }>
-                  {t("node.offline")} {offlineCount}
+                <span className="text-secondary-foreground/45 font-normal">|</span>
+                <span className="text-(--cfsm-red)">
+                  {t("node.offline")}:{offlineCount}
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-[11px] font-medium text-secondary-foreground">
-            {t("statsBar.traffic")}
+        <div className="px-4 py-3.5 flex flex-col items-center justify-center gap-1.5">
+          <span className="text-xs font-medium tracking-wider text-primary">
+            {t("statsBar.traffic", { defaultValue: "总流量" })}
           </span>
-          <div className="text-sm font-semibold tabular-nums text-primary">
+          <div className="text-[16px] font-bold tabular-nums text-(--cfsm-cyan)">
             {loading ? (
               "..."
             ) : (
               <div className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1">
-                  <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
-                  <span>{formatBytes(stats.totalTrafficDown)}</span>
-                </span>
-                <span className="text-secondary-foreground/40 font-normal">/</span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
-                  <span>{formatBytes(stats.totalTrafficUp)}</span>
-                </span>
+                <span>↓ {formatBytes(stats.totalTrafficDown)}</span>
+                <span className="text-secondary-foreground/45 font-normal">|</span>
+                <span>↑ {formatBytes(stats.totalTrafficUp)}</span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-[11px] font-medium text-secondary-foreground">
-            {t("statsBar.networkSpeed")}
+        <div className="px-4 py-3.5 flex flex-col items-center justify-center gap-1.5">
+          <span className="text-xs font-medium tracking-wider text-primary">
+            {t("statsBar.networkSpeed", { defaultValue: "实时速度" })}
           </span>
-          <div className="text-sm font-semibold tabular-nums text-primary">
+          <div className="text-[16px] font-bold tabular-nums">
             {loading ? (
               "..."
             ) : (
               <div className="inline-flex items-center gap-2">
-                <span className="inline-flex items-center gap-1">
-                  <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
-                  <span>{formatBytes(stats.currentSpeedDown, true)}</span>
+                <span className="text-(--cfsm-green)">
+                  ↓ {formatBytes(stats.currentSpeedDown, true)}
                 </span>
-                <span className="text-secondary-foreground/40 font-normal">/</span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
-                  <span>{formatBytes(stats.currentSpeedUp, true)}</span>
+                <span className="text-secondary-foreground/45 font-normal">|</span>
+                <span className="text-(--cfsm-blue)">
+                  ↑ {formatBytes(stats.currentSpeedUp, true)}
                 </span>
               </div>
             )}
@@ -425,11 +409,11 @@ export const StatsBar = (props: StatsBarProps) => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("toggle-finance-widget"))}
-            className="px-4 py-3 flex flex-col items-center justify-center gap-1 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
-            <span className="text-[11px] font-medium text-secondary-foreground">
+            className="px-4 py-3.5 flex flex-col items-center justify-center gap-1.5 hover:bg-white/20 dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <span className="text-xs font-medium tracking-wider text-primary">
               {t("statsBar.remainingValue", { defaultValue: "剩余价值" })}
             </span>
-            <div className="text-sm font-semibold tabular-nums text-primary">
+            <div className="text-[16px] font-bold tabular-nums text-(--cfsm-cyan)">
               {loading ? (
                 "..."
               ) : (
@@ -438,7 +422,7 @@ export const StatsBar = (props: StatsBarProps) => {
                     {financeSymbol}
                     {financeSummary.totalRemainingValue.toFixed(2)}
                   </span>
-                  <span className="text-[11px] font-medium text-secondary-foreground ml-1">
+                  <span className="text-xs font-semibold text-secondary-foreground ml-1">
                     {financeCurrency}
                   </span>
                 </>

@@ -358,7 +358,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
     },
     "type": "select",
     "options": "gray,gold,bronze,brown,yellow,amber,orange,tomato,red,ruby,crimson,pink,plum,purple,violet,iris,indigo,blue,cyan,teal,jade,green,grass,lime,mint,sky",
-    "default": "indigo",
+    "default": "jade",
     "help": {
       "zh-CN": "设置默认主题颜色，颜色对照请参考 Radix UI 颜色文档",
       "zh-TW": "設置默認主題顏色，顏色對照請參考 Radix UI 顏色文檔",

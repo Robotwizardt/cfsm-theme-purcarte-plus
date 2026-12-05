@@ -11,8 +11,8 @@ import {
   type AllowedHistoryHours,
 } from "@/types/cfsm";
 import type { NodeData } from "@/types/node";
-import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { cn, getOSImage } from "@/utils";
 import Instance from "./Instance";
 const LoadCharts = lazy(() => import("./LoadCharts"));
 const PingChart = lazy(() => import("./PingChart"));
@@ -20,7 +20,6 @@ import Loading from "@/components/loading";
 import Flag from "@/components/sections/Flag";
 import { Tag } from "@/components/ui/tag";
 import { useAppConfig } from "@/config";
-import { useIsMobile } from "@/hooks/useMobile";
 import { useLocale } from "@/config/hooks";
 import { Card } from "@/components/ui/card";
 
@@ -44,7 +43,6 @@ const InstancePage = () => {
 
   const { enableInstanceDetail, enablePingChart, siteStatus, siteConfig } =
     useAppConfig();
-  const isMobile = useIsMobile();
   const { t } = useLocale();
 
   const resolvedApiIndex = useMemo(() => {
@@ -251,13 +249,13 @@ const InstancePage = () => {
   if (!node) {
     if (detailLoading || nodesLoading) {
       return (
-        <div className="flex items-center justify-center h-full">
+        <div className="purcarte-blur cfsm-nav-area flex items-center justify-center p-12">
           <Loading text={t("instancePage.loadingNodeInfo")} />
         </div>
       );
     }
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="purcarte-blur cfsm-nav-area flex items-center justify-center p-12">
         {t("instancePage.nodeNotFound")}
       </div>
     );
@@ -269,72 +267,96 @@ const InstancePage = () => {
   ];
 
   return (
-    <div className="text-card-foreground space-y-4 my-4 fade-in @container">
-      <Card className="flex items-center justify-between p-4 mb-4 text-primary">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Button
-            className="flex-shrink-0"
-            variant="outline"
-            size="icon"
-            onClick={() => navigate(-1)}>
-            <ArrowLeft />
-          </Button>
-          <div className="flex items-center gap-2 min-w-0">
-            <Flag flag={node.region} apiIndex={resolvedApiIndex}></Flag>
-            <span className="text-xl md:text-2xl font-bold truncate md:whitespace-normal md:break-words">
+    <div className="text-card-foreground space-y-5 fade-in @container">
+      <div className="purcarte-blur cfsm-nav-area px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 rounded-[4px] cfsm-sub-glass px-3 py-1.5 text-xs font-semibold text-(--cfsm-cyan) hover:text-(--cfsm-green) transition-colors cursor-pointer">
+          <ArrowLeft className="size-3.5" />
+          <span>{t("common.back", { defaultValue: "返回" })}</span>
+        </button>
+        <div className="inline-flex items-center gap-[2px] rounded-[4px] cfsm-sub-glass p-[3px] overflow-x-auto max-w-full">
+          {availableTimeRanges.map((range) => (
+            <button
+              key={range.hours}
+              type="button"
+              onClick={() => setSelectedHours(range.hours)}
+              className={cn(
+                "px-2.5 py-1 rounded-[3px] text-xs font-medium whitespace-nowrap transition-all cursor-pointer",
+                selectedHours === range.hours
+                  ? "bg-(--cfsm-green) text-(--cfsm-active-fg) font-semibold"
+                  : "text-secondary-foreground hover:text-primary"
+              )}>
+              {range.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Card className="p-4 text-primary">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="text-(--cfsm-green) font-bold">root@</span>
+            <Flag flag={node.region} size="4" apiIndex={resolvedApiIndex} />
+            <img
+              src={getOSImage(node.os, resolvedApiIndex)}
+              alt={node.os}
+              className="w-4 h-4 object-contain shrink-0"
+            />
+            <span className="text-base md:text-lg font-bold truncate md:whitespace-normal md:break-words">
               {node.name}
             </span>
+            <span className="text-secondary-foreground/75 font-semibold">:~#</span>
+            {ipTags.length > 0 && <Tag tags={ipTags} className="text-xs" />}
           </div>
-          <span className="text-sm text-secondary-foreground flex-shrink-0">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-[3px] border px-2.5 py-0.5 text-xs font-bold shrink-0"
+            style={{
+              color: isOnline ? "var(--cfsm-green)" : "var(--cfsm-red)",
+              borderColor: isOnline ? "var(--cfsm-green)" : "var(--cfsm-red)",
+            }}>
+            <span
+              className="size-2 rounded-full"
+              style={{
+                backgroundColor: isOnline
+                  ? "var(--cfsm-green)"
+                  : "var(--cfsm-red)",
+              }}
+            />
             {isOnline ? t("node.online") : t("node.offline")}
           </span>
-          {ipTags.length > 0 && <Tag tags={ipTags} className="text-xs" />}
         </div>
       </Card>
 
       {enableInstanceDetail && node && <Instance node={node} />}
 
-      <div className="flex flex-col items-center w-full space-y-4">
-        <div
-          className={`flex w-full ${
-            isMobile
-              ? "flex-col items-center space-y-4"
-              : "items-center justify-center gap-4"
-          }`}>
-          <Card className="flex-shrink-0 p-2">
-            <div className="flex justify-center space-x-2">
-              <Button
-                variant={chartType === "load" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => handleChartTypeChange("load")}>
-                {t("instancePage.optionLoad")}
-              </Button>
-              {enablePingChart && (
-                <Button
-                  variant={chartType === "ping" ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handleChartTypeChange("ping")}>
-                  {t("instancePage.optionPing")}
-                </Button>
-              )}
-            </div>
-          </Card>
-          <Card
-            className={`min-w-0 max-w-full justify-center p-2 ${
-              isMobile ? "w-full" : ""
-            }`}>
-            <div className="flex space-x-2 overflow-x-auto whitespace-nowrap">
-              {availableTimeRanges.map((range) => (
-                <Button
-                  key={range.hours}
-                  variant={selectedHours === range.hours ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => setSelectedHours(range.hours)}>
-                  {range.label}
-                </Button>
-              ))}
-            </div>
-          </Card>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-[2px] rounded-[4px] cfsm-sub-glass p-[3px]">
+          <button
+            type="button"
+            onClick={() => handleChartTypeChange("load")}
+            className={cn(
+              "px-4 py-1.5 rounded-[3px] text-xs font-semibold transition-all cursor-pointer",
+              chartType === "load"
+                ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
+                : "text-secondary-foreground hover:text-primary"
+            )}>
+            ▸ {t("instancePage.optionLoad")}
+          </button>
+          {enablePingChart && (
+            <button
+              type="button"
+              onClick={() => handleChartTypeChange("ping")}
+              className={cn(
+                "px-4 py-1.5 rounded-[3px] text-xs font-semibold transition-all cursor-pointer",
+                chartType === "ping"
+                  ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
+                  : "text-secondary-foreground hover:text-primary"
+              )}>
+              ▸ {t("instancePage.optionPing")}
+            </button>
+          )}
         </div>
       </div>
 

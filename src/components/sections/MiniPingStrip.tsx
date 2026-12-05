@@ -106,26 +106,20 @@ function formatLossBadge(val: ProbeValue): string | null {
   return `${Number(val.toFixed(1))}%`;
 }
 
-function getPingTextClass(val: ProbeValue): string {
-  if (val === null) return "text-rose-600/90 dark:text-rose-400/90";
-  if (typeof val !== "number") return "text-secondary-foreground";
-  if (val < 100) return "text-emerald-700/85 dark:text-emerald-400/90";
-  if (val < 180) return "text-sky-700/85 dark:text-sky-400/90";
-  return "text-amber-600/90 dark:text-amber-400/90";
+function getPingColor(val: ProbeValue): string {
+  if (val === null || val === false) return "var(--cfsm-red)";
+  if (val < 100) return "var(--cfsm-green)";
+  if (val < 180) return "var(--cfsm-blue)";
+  if (val < 260) return "var(--cfsm-yellow)";
+  return "var(--cfsm-red)";
 }
 
-function getPingBarClass(val: number): string {
-  if (val < 100) return "bg-emerald-500/60 dark:bg-emerald-400/60";
-  if (val < 180) return "bg-sky-500/60 dark:bg-sky-400/60";
-  return "bg-amber-500/70 dark:bg-amber-400/70";
-}
-
-function getLossTextClass(val: ProbeValue): string {
-  if (val === null) return "text-rose-600/90 dark:text-rose-400/90";
-  if (typeof val !== "number") return "text-secondary-foreground";
-  if (val === 0) return "text-emerald-700/85 dark:text-emerald-400/90";
-  if (val >= 100) return "text-rose-600/90 dark:text-rose-400/90";
-  return "text-amber-600/90 dark:text-amber-400/90";
+function getLossColor(val: ProbeValue): string {
+  if (val === null || val === false) return "var(--cfsm-red)";
+  if (val <= 0) return "var(--cfsm-green)";
+  if (val < 5) return "var(--cfsm-blue)";
+  if (val < 20) return "var(--cfsm-yellow)";
+  return "var(--cfsm-red)";
 }
 
 const MiniSparklineSvg = memo(
@@ -217,10 +211,12 @@ export const MiniPingStrip = memo(
     node,
     stats,
     compact = false,
+    variant = "bar",
   }: {
     node: NodeData;
     stats?: RpcNodeStatus;
     compact?: boolean;
+    variant?: "bar" | "ring";
   }) => {
     const { siteConfig } = useAppConfig();
     const { cfsmSysConfig } = useNodeData();
@@ -254,19 +250,18 @@ export const MiniPingStrip = memo(
             ? "grid-cols-3"
             : "grid-cols-2";
       return (
-        <div className="pt-2 border-t border-(--gray-a4)">
+        <div className="pt-2 border-t border-(--cfsm-divider)">
           <div className={`grid ${compactCols} gap-1.5`}>
             {visibleItems.map((item) => (
               <div
                 key={item.key}
-                className="flex items-center justify-between gap-1 rounded-lg border border-(--gray-a4)/45 bg-(--gray-a2)/60 px-2 py-1 text-[11px] leading-none min-w-0">
+                className="flex items-center justify-between gap-1 rounded-[4px] cfsm-sub-glass px-2 py-1 text-[11px] leading-none min-w-0">
                 <span className="truncate text-secondary-foreground font-medium">
                   {item.label}
                 </span>
                 <span
-                  className={`tabular-nums font-semibold shrink-0 ${getPingTextClass(
-                    item.latestPing
-                  )}`}>
+                  className="tabular-nums font-semibold shrink-0"
+                  style={{ color: getPingColor(item.latestPing) }}>
                   {formatPingBadge(item.latestPing, timeoutText)}
                 </span>
               </div>
@@ -277,100 +272,105 @@ export const MiniPingStrip = memo(
     }
 
     return (
-      <div className="pt-1">
-        <div className="rounded-xl border border-white/45 dark:border-white/12 bg-white/28 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-2.5 py-2 space-y-1.5">
-          {visibleItems.map((item) => {
-            const pingSamples =
-              item.points.length > 0
-                ? item.points.slice(-20)
-                : item.latestPing !== false
-                  ? [{ ts: 0, value: item.latestPing }]
-                  : [];
-            const fallbackLossSamples =
-              pingSamples.length > 0
-                ? pingSamples.map((pt) => ({
-                    ts: pt.ts,
-                    value: (pt.value === null ? 100 : 0) as ProbeValue,
-                  }))
-                : item.latestLoss !== false
-                  ? [{ ts: 0, value: item.latestLoss }]
-                  : [];
-            const lossSamples = (
-              item.lossPoints.length > 0 ? item.lossPoints : fallbackLossSamples
-            ).slice(-20);
-            const lossLabel = formatLossBadge(item.latestLoss);
-
-            return (
-              <div
-                key={item.key}
-                className="grid grid-cols-2 gap-3 items-end min-w-0">
-                <div className="min-w-0">
-                  <div className="flex items-center justify-between gap-1 text-[11px] leading-tight mb-1">
-                    <span className="truncate text-secondary-foreground font-medium">
+      <div
+        className={
+          variant === "ring"
+            ? "mt-3 pt-2.5 border-t border-(--cfsm-divider)"
+            : "rounded-[6px] cfsm-sub-glass p-2 mt-2"
+        }>
+        <div className="grid grid-cols-2 gap-[18px]">
+          <div className="flex flex-col gap-[7px] min-w-0">
+            {visibleItems.map((item) => {
+              const pingSamples =
+                item.points.length > 0
+                  ? item.points.slice(-20)
+                  : item.latestPing !== false
+                    ? [{ ts: 0, value: item.latestPing }]
+                    : [];
+              return (
+                <div key={`p-${item.key}`} className="flex flex-col gap-[3px] min-w-0">
+                  <div className="flex items-baseline justify-between gap-1.5 min-w-0">
+                    <span className="truncate text-[10.5px] font-semibold text-secondary-foreground">
                       {item.label}
                     </span>
                     <span
-                      className={`tabular-nums font-medium shrink-0 ${getPingTextClass(
-                        item.latestPing
-                      )}`}>
+                      className="shrink-0 text-[11.5px] font-bold tabular-nums whitespace-nowrap"
+                      style={{ color: getPingColor(item.latestPing) }}>
                       {formatPingBadge(item.latestPing, timeoutText)}
                     </span>
                   </div>
-                  <div className="flex items-end gap-[2px] h-1.5">
-                    {pingSamples.map((pt, idx) =>
-                      typeof pt.value === "number" ? (
-                        <span
-                          key={`${item.key}-p-${idx}`}
-                          className={`flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] ${getPingBarClass(
-                            pt.value
-                          )}`}
-                        />
-                      ) : (
-                        <span
-                          key={`${item.key}-p-${idx}`}
-                          className="flex-1 max-w-[4px] min-w-[2px] h-[2px] rounded-full bg-rose-500/75"
-                        />
-                      )
-                    )}
-                  </div>
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center justify-end text-[11px] leading-tight mb-1">
-                    <span
-                      className={`tabular-nums font-medium ${getLossTextClass(
-                        item.latestLoss
-                      )}`}>
-                      {lossLabel ?? "--"}
-                    </span>
-                  </div>
-                  <div className="flex items-end justify-end gap-[2px] h-1.5">
-                    {lossSamples.map((pt, idx) => {
-                      const isLossFail =
-                        pt.value === null ||
-                        (typeof pt.value === "number" && pt.value >= 100);
-                      const isLossWarn =
-                        typeof pt.value === "number" &&
-                        pt.value > 0 &&
-                        pt.value < 100;
+                  <div className="flex items-end gap-[2px] h-[11px] min-w-0">
+                    {pingSamples.map((pt, idx) => {
+                      const measured = typeof pt.value === "number";
                       return (
                         <span
-                          key={`${item.key}-l-${idx}`}
-                          className={
-                            isLossFail
-                              ? "flex-1 max-w-[4px] min-w-[2px] h-[2px] rounded-full bg-rose-500/75"
-                              : isLossWarn
-                                ? "flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] bg-amber-500/70 dark:bg-amber-400/70"
-                                : "flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] bg-emerald-500/60 dark:bg-emerald-400/60"
-                          }
+                          key={`${item.key}-p-${idx}`}
+                          className="flex-1 min-w-[2px] rounded-[2px]"
+                          style={{
+                            height: measured ? "84%" : "25%",
+                            backgroundColor: getPingColor(pt.value),
+                            opacity: measured ? 0.9 : 0.52,
+                          }}
                         />
                       );
                     })}
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-[7px] min-w-0">
+            {visibleItems.map((item) => {
+              const pingSamples =
+                item.points.length > 0
+                  ? item.points.slice(-20)
+                  : item.latestPing !== false
+                    ? [{ ts: 0, value: item.latestPing }]
+                    : [];
+              const fallbackLossSamples =
+                pingSamples.length > 0
+                  ? pingSamples.map((pt) => ({
+                      ts: pt.ts,
+                      value: (pt.value === null ? 100 : 0) as ProbeValue,
+                    }))
+                  : item.latestLoss !== false
+                    ? [{ ts: 0, value: item.latestLoss }]
+                    : [];
+              const lossSamples = (
+                item.lossPoints.length > 0 ? item.lossPoints : fallbackLossSamples
+              ).slice(-20);
+              const lossLabel = formatLossBadge(item.latestLoss);
+
+              return (
+                <div key={`l-${item.key}`} className="flex flex-col gap-[3px] min-w-0">
+                  <div className="flex items-baseline justify-end min-w-0">
+                    <span
+                      className="shrink-0 text-[11.5px] font-bold tabular-nums whitespace-nowrap"
+                      style={{ color: getLossColor(item.latestLoss) }}>
+                      {lossLabel ?? "--"}
+                    </span>
+                  </div>
+                  <div className="flex items-end justify-end gap-[2px] h-[11px] min-w-0">
+                    {lossSamples.map((pt, idx) => {
+                      const hasLoss = typeof pt.value === "number";
+                      return (
+                        <span
+                          key={`${item.key}-l-${idx}`}
+                          className="flex-1 min-w-[2px] rounded-[2px]"
+                          style={{
+                            height: hasLoss ? "84%" : "25%",
+                            backgroundColor: getLossColor(pt.value),
+                            opacity: hasLoss ? 0.9 : 0.52,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     );

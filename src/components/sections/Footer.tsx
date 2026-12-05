@@ -160,7 +160,7 @@ const Footer = forwardRef<
         selectedFooterStyle === "levitation"
           ? "fixed"
           : selectedFooterStyle === "followContent"
-            ? "mb-4 w-(--main-width) max-w-[1600px] mx-auto"
+            ? "mb-4 w-full"
             : "",
         "bottom-0 left-0 right-0 flex z-10"
       )}
@@ -188,20 +188,21 @@ const Footer = forwardRef<
                   )}
                 </div>
                 <p className="flex max-w-full flex-wrap items-center gap-1 break-words whitespace-normal">
-                  <span>{t("footer.poweredBy")}</span>
+                  <span>由</span>
                   <a
                     href="https://github.com/huilang-me/CF-Server-Monitor/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary/80 hover:text-primary hover:underline transition-colors">
+                    className="text-(--cfsm-green) hover:underline transition-colors">
                     CF-Server-Monitor
                   </a>
+                  <span>提供支持</span>
                   <span className="opacity-50">|</span>
                   <a
                     href="https://github.com/Robotwizardt/cfsm-theme-purcarte-plus"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary/80 hover:text-primary hover:underline transition-colors">
+                    className="text-(--cfsm-green) hover:underline transition-colors">
                     PurCarte-Plus
                   </a>
                 </p>

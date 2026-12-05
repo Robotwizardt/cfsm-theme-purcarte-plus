@@ -35,11 +35,11 @@ import { StatsBar } from "../sections/StatsBar";
 import type { StatsBarProps } from "../sections/StatsBar";
 import EditButton from "../settings/EditButton";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { Card } from "../ui/card";
 import { cn } from "@/utils";
 
 interface HeaderProps extends Partial<StatsBarProps> {
   isPrivate?: boolean;
+  standalone?: boolean;
   setIsSettingsOpen?: (isOpen: boolean) => void;
   isSettingsOpen?: boolean;
 }
@@ -171,16 +171,16 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
   }
 
   return (
-    <div className="inline-flex items-center rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-0.5 gap-0.5">
+    <div className="inline-flex items-center rounded-[5px] cfsm-sub-glass p-[3px] gap-[2px]">
       <button
         type="button"
         onClick={() => setAppearance("system")}
         title={t("header.systemMode")}
         aria-label={t("header.systemMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
+          "h-[24px] w-[28px] inline-flex items-center justify-center rounded-[3px] transition-all cursor-pointer",
           rawAppearance === "system"
-            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+            ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Monitor className="size-3.5" />
@@ -191,9 +191,9 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
         title={t("header.darkMode")}
         aria-label={t("header.darkMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
+          "h-[24px] w-[28px] inline-flex items-center justify-center rounded-[3px] transition-all cursor-pointer",
           rawAppearance === "dark"
-            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+            ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Moon className="size-3.5" />
@@ -204,9 +204,9 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
         title={t("header.lightMode")}
         aria-label={t("header.lightMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
+          "h-[24px] w-[28px] inline-flex items-center justify-center rounded-[3px] transition-all cursor-pointer",
           rawAppearance === "light"
-            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+            ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Sun className="size-3.5" />
@@ -241,8 +241,8 @@ const AdminButton = ({ isMobile }: { isMobile?: boolean }) => {
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 w-7 p-0 rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <Settings className="size-3.5 text-primary" />
+        className="h-[30px] w-[30px] p-0 rounded-[4px] cfsm-sub-glass hover:opacity-90">
+        <Settings className="size-3.5 text-(--cfsm-cyan)" />
       </Button>
     </a>
   );
@@ -303,14 +303,13 @@ const EarthGlobeButton = ({ isMobile }: { isMobile?: boolean }) => {
 export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
   const {
     isPrivate,
+    standalone = false,
     setIsSettingsOpen,
-    isSettingsOpen,
   } = props;
   const location = useLocation();
   const isInstancePage = location.pathname.startsWith("/server");
   const isSubPage = isInstancePage;
   const {
-    selectedHeaderStyle,
     enableTitle,
     titleText,
     isShowStatsInHeader,
@@ -328,97 +327,91 @@ export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
   }, [resolvedTitle]);
 
   return (
-    <header
-      ref={ref}
-      className={cn(
-        selectedHeaderStyle === "levitation" ? "fixed" : "sticky",
-        "top-0 left-0 right-0 flex z-10"
-      )}
-      style={{
-        right: isSettingsOpen && !isMobile ? "var(--setting-width)" : "0",
-      }}>
-      <Card className="rounded-none! border-x-0 border-t-0 w-full flex items-center justify-center">
-        <div className="w-(--main-width) max-w-[1600px] py-2 flex items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
-            aria-label={resolvedTitle}>
-            <span className="size-2.5 rounded-full bg-[#ff5f56]" />
-            <span className="size-2.5 rounded-full bg-[#ffbd2e]" />
-            <span className="size-2.5 rounded-full bg-[#27c93f]" />
-          </Link>
+    <header ref={ref} className="w-full">
+      <div
+        className={cn(
+          "purcarte-blur text-card-foreground px-4 py-2.5 w-full flex items-center justify-between gap-3",
+          standalone ? "theme-card-style" : "cfsm-terminal-header"
+        )}>
+        <Link
+          to="/"
+          className="flex items-center gap-2 shrink-0 hover:opacity-80 transition-opacity"
+          aria-label={resolvedTitle}>
+          <span className="size-2.5 rounded-full bg-[#ff5f56]" />
+          <span className="size-2.5 rounded-full bg-[#ffbd2e]" />
+          <span className="size-2.5 rounded-full bg-[#27c93f]" />
+        </Link>
 
-          {!isSubPage &&
-          isShowStatsInHeader &&
-          !isMobile &&
-          !isPrivate ? (
-            <div className="min-w-0 flex-1 flex justify-center">
-              <StatsBar {...(props as Required<StatsBarProps>)} />
-            </div>
+        {!isSubPage &&
+        isShowStatsInHeader &&
+        !isMobile &&
+        !isPrivate ? (
+          <div className="min-w-0 flex-1 flex justify-center">
+            <StatsBar {...(props as Required<StatsBarProps>)} />
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1 flex justify-center">
+            {enableTitle && (
+              <Link
+                to="/"
+                className="text-xs font-semibold text-primary truncate hover:opacity-80 transition-opacity">
+                {resolvedTitle}
+              </Link>
+            )}
+          </div>
+        )}
+
+        <div className="flex shrink-0 items-center gap-2">
+          {isMobile ? (
+            <>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="relative group h-[30px] w-[30px] p-0 rounded-[4px] cfsm-sub-glass">
+                    <Menu className="size-4 text-primary transition-transform duration-300 group-data-[state=open]:rotate-180" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="purcarte-blur mt-[.5rem] border-(--glass-border) rounded-lg">
+                  {!isSubPage && <ViewModeSwitcher isMobile />}
+                  <FinanceWidgetButton isMobile />
+                  <EarthGlobeButton isMobile />
+                  <ThemeSwitcher isMobile />
+                  <LanguageSwitcher isMobile />
+                  <AdminButton isMobile />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           ) : (
-            <div className="min-w-0 flex-1 flex justify-center">
-              {enableTitle && (
-                <Link
-                  to="/"
-                  className="text-xs sm:text-sm font-medium text-primary/90 truncate hover:opacity-80 transition-opacity theme-text-shadow">
-                  {resolvedTitle}
-                </Link>
-              )}
-            </div>
+            <>
+              <LanguageSwitcher />
+              <ThemeSwitcher />
+              <FinanceWidgetButton />
+              <EarthGlobeButton />
+              {isShowConfigEditButtonInLogined &&
+                (siteStatus === "authenticated" ||
+                  siteStatus === "private-authenticated") && (
+                  <EditButton
+                    onClick={() => setIsSettingsOpen && setIsSettingsOpen(true)}
+                  />
+                )}
+              <AdminButton />
+            </>
           )}
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {isMobile ? (
-              <>
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="relative group h-7 w-7 p-0 rounded-lg border border-(--gray-a4)/70 bg-(--gray-a2)/55">
-                      <Menu className="size-4 text-primary transition-transform duration-300 group-data-[state=open]:rotate-180" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="purcarte-blur mt-[.5rem] border-(--gray-a5) rounded-xl">
-                    {!isSubPage && <ViewModeSwitcher isMobile />}
-                    <FinanceWidgetButton isMobile />
-                    <EarthGlobeButton isMobile />
-                    <ThemeSwitcher isMobile />
-                    <LanguageSwitcher isMobile />
-                    <AdminButton isMobile />
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <>
-                <LanguageSwitcher />
-                <ThemeSwitcher />
-                <FinanceWidgetButton />
-                <EarthGlobeButton />
-                {isShowConfigEditButtonInLogined &&
-                  (siteStatus === "authenticated" ||
-                    siteStatus === "private-authenticated") && (
-                    <EditButton
-                      onClick={() => setIsSettingsOpen && setIsSettingsOpen(true)}
-                    />
-                  )}
-                <AdminButton />
-              </>
+          {isMobile &&
+            isShowConfigEditButtonInLogined &&
+            (siteStatus === "authenticated" ||
+              siteStatus === "private-authenticated") && (
+              <EditButton
+                onClick={() => setIsSettingsOpen && setIsSettingsOpen(true)}
+              />
             )}
-
-            {isMobile &&
-              isShowConfigEditButtonInLogined &&
-              (siteStatus === "authenticated" ||
-                siteStatus === "private-authenticated") && (
-                <EditButton
-                  onClick={() => setIsSettingsOpen && setIsSettingsOpen(true)}
-                />
-              )}
-          </div>
         </div>
-      </Card>
+      </div>
     </header>
   );
 });

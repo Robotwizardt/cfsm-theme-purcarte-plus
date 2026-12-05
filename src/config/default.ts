@@ -107,7 +107,7 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   tagDefaultColorList:
     "lime,cyan,pink,crimson,iris,violet,plum,indigo,blue,jade,mint,grass,teal,sky,red,ruby,tomato,orange,amber,yellow,green,purple,gold,bronze,brown,gray,mauve,slate",
   freeTag: DEFAULT_FREE_TAG,
-  selectThemeColor: "indigo",
+  selectThemeColor: "jade",
   selectedDefaultAppearance: "system",
   selectedHeaderStyle: "fixed",
   enableLogo: true,

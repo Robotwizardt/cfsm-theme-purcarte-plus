@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Rows3, CircleDot, Table2, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatsBar } from "@/components/sections/StatsBar";
 import { NodeGridContainer } from "@/components/sections/NodeGrid";
@@ -62,9 +61,6 @@ const HomePage: React.FC<HomePageProps> = ({
     enableViewModeSwitcher,
     enableTitle,
     titleText,
-    enableLogo,
-    logoUrl,
-    logoShape,
     siteConfig,
   } = useAppConfig();
   const { t } = useLocale();
@@ -75,7 +71,8 @@ const HomePage: React.FC<HomePageProps> = ({
     const map = new Map<string, (NodeData & { stats?: any })[]>();
     for (const node of filteredNodes) {
       const rawGroup = String(node.group || "").trim();
-      const groupName = rawGroup || "DEFAULT";
+      const groupName =
+        !rawGroup || rawGroup.toUpperCase() === "DEFAULT" ? "默认" : rawGroup;
       const list = map.get(groupName);
       if (list) {
         list.push(node);
@@ -87,7 +84,11 @@ const HomePage: React.FC<HomePageProps> = ({
   }, [filteredNodes]);
 
   if (loading) {
-    return <Loading text={t("homePage.loadingData")} />;
+    return (
+      <div className="purcarte-blur cfsm-nav-area p-10 text-center">
+        <Loading text={t("homePage.loadingData")} />
+      </div>
+    );
   }
 
   const renderContent = () => {
@@ -101,15 +102,18 @@ const HomePage: React.FC<HomePageProps> = ({
     if (viewMode === "grid" || viewMode === "ring") {
       const cardVariant = viewMode === "ring" ? "ring" : "bar";
       return (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {groupedSections.map((group) => (
-            <section key={group.name} className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 purcarte-blur theme-card-style px-2.5 py-1 text-xs font-semibold tracking-wider text-primary">
-                <span className="text-secondary-foreground/75">#</span>
-                <span>{group.name.toUpperCase()}</span>
-                <span className="text-secondary-foreground/80 tabular-nums">
-                  [{group.nodes.length}]
-                </span>
+            <section key={group.name}>
+              <div className="flex items-center gap-3 mb-3">
+                <div className="inline-flex items-center gap-1.5 purcarte-blur theme-card-style px-3 py-1 text-[13px] font-semibold tracking-wide">
+                  <span className="text-(--cfsm-text-muted)">#</span>
+                  <span className="text-(--cfsm-green)">{group.name}</span>
+                  <span className="text-(--cfsm-text-muted) font-normal tabular-nums">
+                    [{group.nodes.length}]
+                  </span>
+                </div>
+                <div className="flex-1 h-px bg-(--cfsm-divider)" />
               </div>
               <NodeGridContainer
                 nodes={group.nodes}
@@ -139,79 +143,65 @@ const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="fade-in my-4 space-y-3">
-      <Card className="p-4">
+    <div className="fade-in space-y-5">
+      <div className="purcarte-blur cfsm-nav-area text-card-foreground p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            {enableLogo && logoUrl && (
-              <img
-                src={logoUrl}
-                alt="logo"
-                className={
-                  logoShape === "original"
-                    ? "h-6 w-auto object-contain shrink-0"
-                    : "h-6 w-6 rounded-full object-cover shrink-0"
-                }
-              />
-            )}
-            <span className="font-mono text-base font-semibold text-secondary-foreground/75 shrink-0">
-              $
-            </span>
             {enableTitle && (
-              <h1 className="text-base sm:text-lg font-bold tracking-tight truncate">
-                {resolvedTitle}
+              <h1 className="text-[16px] font-bold text-(--cfsm-green) tracking-tight truncate">
+                $ {resolvedTitle}
               </h1>
             )}
           </div>
 
           {enableViewModeSwitcher && (
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-1">
+            <div className="inline-flex flex-wrap items-center gap-[2px] rounded-[4px] cfsm-sub-glass p-[3px]">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "grid" || viewMode === "compact"
-                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+                    ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
-                <Rows3 className="size-3.5" />
+                <span>▤</span>
                 <span>{t("header.barChart", { defaultValue: "条形图" })}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("ring")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "ring"
-                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+                    ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
-                <CircleDot className="size-3.5" />
+                <span>◌</span>
                 <span>{t("header.ringChart", { defaultValue: "环形图" })}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "table"
-                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+                    ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
-                <Table2 className="size-3.5" />
+                <span>≡</span>
                 <span>{t("header.table")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("map")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
                   viewMode === "map"
-                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
+                    ? "bg-(--cfsm-green) text-(--cfsm-active-fg)"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
-                <Globe className="size-3.5" />
+                <span>◉</span>
                 <span>{t("header.map", { defaultValue: "地图" })}</span>
               </button>
             </div>
@@ -219,7 +209,7 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {regionCounts.length > 0 && (
-          <div className="pt-3 mt-3 border-t border-white/35 dark:border-white/10 flex flex-wrap items-center gap-2">
+          <div className="pt-3.5 mt-3.5 flex flex-wrap items-center gap-1.5">
             {regionCounts.map((region) => {
               const active = selectedRegion === region.code;
               return (
@@ -230,17 +220,17 @@ const HomePage: React.FC<HomePageProps> = ({
                     setSelectedRegion(active ? ALL_REGION : region.code)
                   }
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                    "inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 min-h-[28px] text-[13px] font-medium leading-none transition-all cursor-pointer",
                     active
-                      ? "border-white/65 dark:border-white/25 bg-white/85 dark:bg-white/[0.18] text-primary shadow-xs font-semibold"
-                      : "border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] text-primary hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      ? "border-(--cfsm-green) bg-(--cfsm-green) text-(--cfsm-active-fg) font-semibold"
+                      : "cfsm-sub-glass text-secondary-foreground hover:text-primary"
                   )}>
-                  <Flag flag={region.sampleFlag} size="4" />
+                  <Flag flag={region.sampleFlag} size="3.5" />
                   <span>{region.code}</span>
                   <span
                     className={cn(
                       "tabular-nums",
-                      active ? "text-primary/80" : "text-secondary-foreground"
+                      active ? "opacity-90" : "opacity-75"
                     )}>
                     {region.count}
                   </span>
@@ -249,7 +239,7 @@ const HomePage: React.FC<HomePageProps> = ({
             })}
           </div>
         )}
-      </Card>
+      </div>
 
       {enableStatsBar && (!isShowStatsInHeader || isMobile) && (
         <StatsBar

@@ -31,7 +31,6 @@ const Flag = React.memo(({ flag, size, apiIndex = 0 }: FlagProps) => {
         src={imgSrc}
         alt={altText}
         style={{ width: "100%", height: "100%", objectFit: "contain" }}
-        loading="lazy"
         onError={(e) => {
           const img = e.currentTarget;
           if (img.dataset.fallbackApplied === "1") return;

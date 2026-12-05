@@ -86,7 +86,7 @@ export const NodeDisplayContainer = ({
   const gridLayoutClass =
     viewType === "compact"
       ? "grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4"
-      : "grid-cols-[repeat(auto-fill,minmax(350px,1fr))] gap-3.5";
+      : "grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-3";
 
   return (
     <>

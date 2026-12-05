@@ -53,7 +53,7 @@ const i18n = i18next
             escapeValue: false, // React handles XSS
         },
         detection: {
-            order: ["querystring", "localStorage", "cookie", "navigator", "htmlTag"],
+            order: ["querystring", "localStorage", "htmlTag", "cookie", "navigator"],
             lookupLocalStorage: LANGUAGE_STORAGE_KEY,
             caches: ["localStorage"],
         },

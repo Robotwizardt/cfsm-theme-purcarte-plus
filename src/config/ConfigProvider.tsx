@@ -31,15 +31,17 @@ function mapPreferredTheme(val?: string): AppearanceType | undefined {
 function applyBackendDefaultLanguage(defaultLang?: string): void {
   if (!defaultLang || defaultLang === "auto") return;
   try {
-    if (localStorage.getItem("i18nextLng")) return;
+    if (localStorage.getItem("language")) return;
   } catch {
     // ignore
   }
   const normalized = defaultLang.toLowerCase();
-  if (normalized.startsWith("zh")) {
-    i18next.changeLanguage("zh_CN").catch(() => {});
+  if (normalized.startsWith("zh-tw") || normalized.startsWith("zh-hk") || normalized.startsWith("zh-mo")) {
+    i18next.changeLanguage("zh-TW").catch(() => {});
+  } else if (normalized.startsWith("zh")) {
+    i18next.changeLanguage("zh-CN").catch(() => {});
   } else if (normalized.startsWith("en")) {
-    i18next.changeLanguage("en").catch(() => {});
+    i18next.changeLanguage("en-US").catch(() => {});
   }
 }
 

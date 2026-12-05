@@ -43,13 +43,11 @@ const AppRoutes = ({
   isSettingsOpen,
   setIsSettingsOpen,
   headerRef,
-  headerHeight,
   footerHeight,
 }: {
   isSettingsOpen: boolean;
   setIsSettingsOpen: (isOpen: boolean) => void;
   headerRef: React.RefObject<HTMLElement | null>;
-  headerHeight: number;
   footerHeight: number;
 }) => {
   const location = useLocation();
@@ -66,7 +64,7 @@ const AppRoutes = ({
     handleSort,
   } = useNodeListCommons();
   const { statusCardsVisibility, setStatusCardsVisibility } = useTheme();
-  const { enableGroupedBar, selectedHeaderStyle, selectedFooterStyle } =
+  const { enableGroupedBar, selectedFooterStyle } =
     useAppConfig();
 
   const statsBarProps: StatsBarProps = {
@@ -112,12 +110,6 @@ const AppRoutes = ({
 
   return (
     <>
-      <Header
-        ref={headerRef}
-        setIsSettingsOpen={setIsSettingsOpen}
-        isSettingsOpen={isSettingsOpen}
-        {...statsBarProps}
-      />
       <div className="flex-1 min-h-0">
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -130,17 +122,19 @@ const AppRoutes = ({
                   viewportProps={{ onScroll: handleHomeScroll }}>
                   <div className="flex flex-col min-h-screen">
                     <main
-                      className="w-(--main-width) max-w-[1600px] mx-auto h-full flex-grow"
+                      className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4 pt-4 pb-2 flex-grow"
                       style={{
-                        paddingTop:
-                          selectedHeaderStyle === "levitation"
-                            ? headerHeight
-                            : 0,
                         paddingBottom:
                           selectedFooterStyle === "levitation"
                             ? footerHeight
-                            : 0,
+                            : undefined,
                       }}>
+                      <Header
+                        ref={headerRef}
+                        setIsSettingsOpen={setIsSettingsOpen}
+                        isSettingsOpen={isSettingsOpen}
+                        {...statsBarProps}
+                      />
                       <HomePage
                         filteredNodes={filteredNodes}
                         regionCounts={regionCounts}
@@ -154,7 +148,9 @@ const AppRoutes = ({
                       />
                     </main>
                     {selectedFooterStyle === "followContent" && (
-                      <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      <div className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4">
+                        <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      </div>
                     )}
                   </div>
                 </ScrollArea>
@@ -168,21 +164,25 @@ const AppRoutes = ({
                   viewportRef={instanceViewportRef}>
                   <div className="flex flex-col min-h-screen">
                     <main
-                      className="w-(--main-width) max-w-[1600px] h-full mx-auto flex-1"
+                      className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4 pt-4 pb-2 flex-1"
                       style={{
-                        paddingTop:
-                          selectedHeaderStyle === "levitation"
-                            ? headerHeight
-                            : 0,
                         paddingBottom:
                           selectedFooterStyle === "levitation"
                             ? footerHeight
-                            : 0,
+                            : undefined,
                       }}>
+                      <Header
+                        ref={headerRef}
+                        setIsSettingsOpen={setIsSettingsOpen}
+                        isSettingsOpen={isSettingsOpen}
+                        {...statsBarProps}
+                      />
                       <InstancePage />
                     </main>
                     {selectedFooterStyle === "followContent" && (
-                      <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      <div className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4">
+                        <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      </div>
                     )}
                   </div>
                 </ScrollArea>
@@ -192,11 +192,20 @@ const AppRoutes = ({
               path="*"
               element={
                 <div className="flex flex-col min-h-screen">
-                  <main className="w-(--main-width) max-w-[1600px] h-full mx-auto flex-1">
+                  <main className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4 pt-4 pb-2 flex-1">
+                    <Header
+                      standalone
+                      ref={headerRef}
+                      setIsSettingsOpen={setIsSettingsOpen}
+                      isSettingsOpen={isSettingsOpen}
+                      {...statsBarProps}
+                    />
                     <NotFoundPage />
                   </main>
                   {selectedFooterStyle === "followContent" && (
-                    <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                    <div className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4">
+                      <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                    </div>
                   )}
                 </div>
               }
@@ -216,22 +225,6 @@ export const AppContent = () => {
   const footerRef = useRef<HTMLElement | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const headerRef = useRef<HTMLElement | null>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-
-  useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-
-    const resizeObserver = new ResizeObserver(() => {
-      setHeaderHeight(header.offsetHeight);
-    });
-
-    resizeObserver.observe(header);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, []);
 
   useEffect(() => {
     const footer = footerRef.current;
@@ -282,17 +275,22 @@ export const AppContent = () => {
           <div className="flex flex-col text-sm flex-1 overflow-hidden">
             {siteStatus === "private-unauthenticated" ? (
               <>
-                <Header
-                  isPrivate={true}
-                  setIsSettingsOpen={setIsSettingsOpen}
-                />
+                <div className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4 pt-4">
+                  <Header
+                    standalone
+                    isPrivate={true}
+                    setIsSettingsOpen={setIsSettingsOpen}
+                  />
+                </div>
                 <Suspense fallback={<Loading />}>
                   <div className="flex flex-col min-h-screen">
-                    <main className="w-(--main-width) max-w-[1600px] h-full mx-auto flex-1">
+                    <main className="w-(--main-width) max-w-[1600px] px-2 sm:px-4 h-full mx-auto flex-1">
                       <PrivatePage />
                     </main>
                     {selectedFooterStyle === "followContent" && (
-                      <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      <div className="w-(--main-width) max-w-[1600px] mx-auto px-2 sm:px-4">
+                        <Footer isSettingsOpen={isSettingsOpen} ref={null} />
+                      </div>
                     )}
                   </div>
                 </Suspense>
@@ -302,7 +300,6 @@ export const AppContent = () => {
                 isSettingsOpen={isSettingsOpen}
                 setIsSettingsOpen={setIsSettingsOpen}
                 headerRef={headerRef}
-                headerHeight={headerHeight}
                 footerHeight={footerHeight}
               />
             )}

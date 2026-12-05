@@ -205,10 +205,10 @@ const LoadCharts = memo(
               value: (
                 <Flex gap="0" align="end" direction="column">
                   <span>
-                    R: {formatBytes(liveData?.disk_io?.read_bps || 0, true)}
+                    读: {formatBytes(liveData?.disk_io?.read_bps || 0, true)}
                   </span>
                   <span>
-                    W: {formatBytes(liveData?.disk_io?.write_bps || 0, true)}
+                    写: {formatBytes(liveData?.disk_io?.write_bps || 0, true)}
                   </span>
                 </Flex>
               ),
