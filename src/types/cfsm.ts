@@ -153,6 +153,7 @@ export interface CfsmServer {
   current_timestamp?: number;
   is_online?: boolean;
   sysConfig?: CfsmSysConfig;
+  latestReportUpdates?: CfsmBatchUpdate[];
   // multi-site metadata attached by frontend
   apiIndex?: number;
   source?: string;

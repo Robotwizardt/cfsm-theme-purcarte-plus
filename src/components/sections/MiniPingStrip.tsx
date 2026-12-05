@@ -227,10 +227,9 @@ export const MiniPingStrip = memo(
     const { t } = useLocale();
 
     const showThreeNet = cfsmSysConfig?.show_three_net_details === true;
-    const hasWindow = Array.isArray(node.pingWindow) && node.pingWindow.length > 0;
 
     const summaries = useMemo(() => {
-      if (!showThreeNet || !hasWindow) return [];
+      if (!showThreeNet) return [];
       const getLabel = (configKey: string, fallback: string) =>
         String(
           (siteConfig as Record<string, unknown> | null)?.[configKey] ||
@@ -238,9 +237,9 @@ export const MiniPingStrip = memo(
             fallback
         );
       return buildProbeSummaries(node, stats, getLabel);
-    }, [showThreeNet, hasWindow, node, stats, siteConfig, cfsmSysConfig]);
+    }, [showThreeNet, node, stats, siteConfig, cfsmSysConfig]);
 
-    if (!showThreeNet || !hasWindow || summaries.length === 0) {
+    if (!showThreeNet || summaries.length === 0) {
       return null;
     }
 
@@ -281,11 +280,21 @@ export const MiniPingStrip = memo(
       <div className="pt-1">
         <div className="rounded-xl border border-white/45 dark:border-white/12 bg-white/28 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-2.5 py-2 space-y-2">
           {visibleItems.map((item) => {
-            const pingSamples = item.points.slice(-20);
-            const fallbackLossSamples = item.points.map((pt) => ({
-              ts: pt.ts,
-              value: (pt.value === null ? 100 : 0) as ProbeValue,
-            }));
+            const pingSamples =
+              item.points.length > 0
+                ? item.points.slice(-20)
+                : item.latestPing !== false
+                  ? [{ ts: 0, value: item.latestPing }]
+                  : [];
+            const fallbackLossSamples =
+              pingSamples.length > 0
+                ? pingSamples.map((pt) => ({
+                    ts: pt.ts,
+                    value: (pt.value === null ? 100 : 0) as ProbeValue,
+                  }))
+                : item.latestLoss !== false
+                  ? [{ ts: 0, value: item.latestLoss }]
+                  : [];
             const lossSamples = (
               item.lossPoints.length > 0 ? item.lossPoints : fallbackLossSamples
             ).slice(-20);
@@ -376,10 +385,9 @@ export const MiniPingPreview = memo(
     const { t } = useLocale();
 
     const showThreeNet = cfsmSysConfig?.show_three_net_details === true;
-    const hasWindow = Array.isArray(node.pingWindow) && node.pingWindow.length > 0;
 
     const summaries = useMemo(() => {
-      if (!showThreeNet || !hasWindow) return [];
+      if (!showThreeNet) return [];
       const getLabel = (configKey: string, fallback: string) =>
         String(
           (siteConfig as Record<string, unknown> | null)?.[configKey] ||
@@ -387,7 +395,7 @@ export const MiniPingPreview = memo(
             fallback
         );
       return buildProbeSummaries(node, stats, getLabel);
-    }, [showThreeNet, hasWindow, node, stats, siteConfig, cfsmSysConfig]);
+    }, [showThreeNet, node, stats, siteConfig, cfsmSysConfig]);
 
     const detailUrl = `/server/${encodeURIComponent(node.uuid)}${
       node.apiIndex ? `?apiIndex=${node.apiIndex}` : ""
@@ -407,7 +415,7 @@ export const MiniPingPreview = memo(
           </Link>
         </div>
 
-        {showThreeNet && hasWindow && summaries.length > 0 ? (
+        {showThreeNet && summaries.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             {summaries.map((item) => {
               const isTimeout = item.latestPing === null;

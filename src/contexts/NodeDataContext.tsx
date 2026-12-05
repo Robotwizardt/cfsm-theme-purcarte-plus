@@ -167,13 +167,46 @@ export const NodeDataProvider = ({ children }: { children: ReactNode }) => {
       const raw = await fetchServerDetail(id, apiIndex);
       if (!raw) return null;
       const mappedNode = mapCfsmServerToNodeData(raw, apiIndex);
-      const status = mapCfsmServerToLiveStatus(raw);
+      let status = mapCfsmServerToLiveStatus(raw);
+
+      if (Array.isArray(raw.latestReportUpdates)) {
+        for (const update of raw.latestReportUpdates) {
+          if (String(update?.serverId) !== mappedNode.uuid || !Array.isArray(update.samples)) {
+            continue;
+          }
+          for (const sample of update.samples) {
+            status = mergeCfsmSampleIntoStatus(
+              status,
+              mappedNode.uuid,
+              sample,
+              raw.boot_time
+            );
+          }
+        }
+      }
 
       setNodes((prev) => {
-        const idx = prev.findIndex((n) => n.uuid === mappedNode.uuid);
+        const idx = prev.findIndex(
+          (n) =>
+            n.uuid === mappedNode.uuid &&
+            (n.apiIndex ?? 0) === (mappedNode.apiIndex ?? 0)
+        );
         if (idx === -1) return [...prev, mappedNode];
+        const existing = prev[idx];
+        // /api/server does not include latency windows; preserve cached home windows
+        const nextNode: NodeData = {
+          ...mappedNode,
+          pingWindow:
+            mappedNode.pingWindow && mappedNode.pingWindow.length > 0
+              ? mappedNode.pingWindow
+              : existing.pingWindow,
+          lossWindow:
+            mappedNode.lossWindow && mappedNode.lossWindow.length > 0
+              ? mappedNode.lossWindow
+              : existing.lossWindow,
+        };
         const next = [...prev];
-        next[idx] = mappedNode;
+        next[idx] = nextNode;
         return next;
       });
       setInitialLiveData((prev) => ({
