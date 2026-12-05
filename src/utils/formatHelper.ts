@@ -172,7 +172,7 @@ export const formatLastSeen = (timestamp: string, t?: TranslateFn): string => {
 };
 
 export const getProgressBarClass = (percentage: number) => {
-  if (percentage > 90) return "bg-red-600";
-  if (percentage > 50) return "bg-yellow-400";
-  return "bg-green-500";
+  if (percentage > 90) return "bg-rose-500/80 dark:bg-rose-400/80";
+  if (percentage > 65) return "bg-amber-500/80 dark:bg-amber-400/80";
+  return "bg-sky-500/75 dark:bg-sky-400/75";
 };

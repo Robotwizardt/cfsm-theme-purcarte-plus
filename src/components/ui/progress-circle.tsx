@@ -26,9 +26,9 @@ export const CircleProgress: React.FC<CircleProgressProps> = ({
 
   const getColor = () => {
     if (color) return color;
-    if (percentage > 90) return "stroke-red-600";
-    if (percentage > 50) return "stroke-yellow-400";
-    return "stroke-green-500";
+    if (percentage > 90) return "stroke-rose-500/85 dark:stroke-rose-400/85";
+    if (percentage > 65) return "stroke-amber-500/85 dark:stroke-amber-400/85";
+    return "stroke-sky-500/80 dark:stroke-sky-400/80";
   };
 
   return (
@@ -39,7 +39,7 @@ export const CircleProgress: React.FC<CircleProgressProps> = ({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          className="stroke-(--accent-4)/50"
+          className="stroke-black/[0.08] dark:stroke-white/[0.12]"
           strokeWidth={strokeWidth}
           fill="none"
         />

@@ -107,25 +107,25 @@ function formatLossBadge(val: ProbeValue): string | null {
 }
 
 function getPingTextClass(val: ProbeValue): string {
-  if (val === null) return "text-red-500";
+  if (val === null) return "text-rose-600/90 dark:text-rose-400/90";
   if (typeof val !== "number") return "text-secondary-foreground";
-  if (val < 100) return "text-emerald-600 dark:text-emerald-400";
-  if (val < 180) return "text-sky-600 dark:text-sky-400";
-  return "text-amber-600 dark:text-amber-400";
+  if (val < 100) return "text-emerald-700/85 dark:text-emerald-400/90";
+  if (val < 180) return "text-sky-700/85 dark:text-sky-400/90";
+  return "text-amber-600/90 dark:text-amber-400/90";
 }
 
 function getPingBarClass(val: number): string {
-  if (val < 100) return "bg-emerald-500/85";
-  if (val < 180) return "bg-sky-500/85";
-  return "bg-amber-500/90";
+  if (val < 100) return "bg-emerald-500/60 dark:bg-emerald-400/60";
+  if (val < 180) return "bg-sky-500/60 dark:bg-sky-400/60";
+  return "bg-amber-500/70 dark:bg-amber-400/70";
 }
 
 function getLossTextClass(val: ProbeValue): string {
-  if (val === null) return "text-red-500";
+  if (val === null) return "text-rose-600/90 dark:text-rose-400/90";
   if (typeof val !== "number") return "text-secondary-foreground";
-  if (val === 0) return "text-emerald-600 dark:text-emerald-400";
-  if (val >= 100) return "text-red-500";
-  return "text-amber-600 dark:text-amber-400";
+  if (val === 0) return "text-emerald-700/85 dark:text-emerald-400/90";
+  if (val >= 100) return "text-rose-600/90 dark:text-rose-400/90";
+  return "text-amber-600/90 dark:text-amber-400/90";
 }
 
 const MiniSparklineSvg = memo(
@@ -277,8 +277,8 @@ export const MiniPingStrip = memo(
     }
 
     return (
-      <div className="pt-1">
-        <div className="rounded-xl border border-white/45 dark:border-white/12 bg-white/28 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-2.5 py-2 space-y-2">
+      <div className="pt-2.5 mt-1 border-t border-black/[0.06] dark:border-white/[0.08]">
+        <div className="space-y-1.5">
           {visibleItems.map((item) => {
             const pingSamples =
               item.points.length > 0
@@ -310,25 +310,25 @@ export const MiniPingStrip = memo(
                       {item.label}
                     </span>
                     <span
-                      className={`tabular-nums font-semibold shrink-0 ${getPingTextClass(
+                      className={`tabular-nums font-medium shrink-0 ${getPingTextClass(
                         item.latestPing
                       )}`}>
                       {formatPingBadge(item.latestPing, timeoutText)}
                     </span>
                   </div>
-                  <div className="flex items-end gap-[2px] h-2.5">
+                  <div className="flex items-end gap-[2px] h-1.5">
                     {pingSamples.map((pt, idx) =>
                       typeof pt.value === "number" ? (
                         <span
                           key={`${item.key}-p-${idx}`}
-                          className={`flex-1 max-w-[6px] min-w-[2px] h-full rounded-[2px] ${getPingBarClass(
+                          className={`flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] ${getPingBarClass(
                             pt.value
                           )}`}
                         />
                       ) : (
                         <span
                           key={`${item.key}-p-${idx}`}
-                          className="flex-1 max-w-[6px] min-w-[2px] h-[3px] rounded-full bg-red-500/85"
+                          className="flex-1 max-w-[4px] min-w-[2px] h-[2px] rounded-full bg-rose-500/75"
                         />
                       )
                     )}
@@ -338,13 +338,13 @@ export const MiniPingStrip = memo(
                 <div className="min-w-0">
                   <div className="flex items-center justify-end text-[11px] leading-tight mb-1">
                     <span
-                      className={`tabular-nums font-semibold ${getLossTextClass(
+                      className={`tabular-nums font-medium ${getLossTextClass(
                         item.latestLoss
                       )}`}>
                       {lossLabel ?? "--"}
                     </span>
                   </div>
-                  <div className="flex items-end justify-end gap-[2px] h-2.5">
+                  <div className="flex items-end justify-end gap-[2px] h-1.5">
                     {lossSamples.map((pt, idx) => {
                       const isLossFail =
                         pt.value === null ||
@@ -358,10 +358,10 @@ export const MiniPingStrip = memo(
                           key={`${item.key}-l-${idx}`}
                           className={
                             isLossFail
-                              ? "flex-1 max-w-[6px] min-w-[2px] h-[3px] rounded-full bg-red-500/85"
+                              ? "flex-1 max-w-[4px] min-w-[2px] h-[2px] rounded-full bg-rose-500/75"
                               : isLossWarn
-                                ? "flex-1 max-w-[6px] min-w-[2px] h-full rounded-[2px] bg-amber-500/90"
-                                : "flex-1 max-w-[6px] min-w-[2px] h-full rounded-[2px] bg-emerald-500/85"
+                                ? "flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] bg-amber-500/70 dark:bg-amber-400/70"
+                                : "flex-1 max-w-[4px] min-w-[2px] h-full rounded-[1.5px] bg-emerald-500/60 dark:bg-emerald-400/60"
                           }
                         />
                       );

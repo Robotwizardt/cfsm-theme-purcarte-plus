@@ -9,7 +9,7 @@ import {
 } from "@/utils";
 import type { NodeData } from "@/types/node";
 import { Link } from "react-router-dom";
-import { CpuIcon, MemoryStickIcon, HardDriveIcon } from "lucide-react";
+import { CpuIcon, MemoryStickIcon, HardDriveIcon, Calendar, Wallet, Package } from "lucide-react";
 import Flag from "./Flag";
 import { Tag } from "../ui/tag";
 import { useNodeCommons } from "@/hooks/useNodeCommons";
@@ -147,11 +147,17 @@ export const NodeGrid = ({
         </Link>
         <span
           className={cn(
-            "shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight",
+            "shrink-0 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-tight",
             isOnline
-              ? "border-emerald-500/65 text-emerald-700 dark:text-emerald-400 bg-emerald-500/12"
-              : "border-red-500/65 text-red-600 dark:text-red-400 bg-red-500/12"
+              ? "border-emerald-500/25 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10"
+              : "border-rose-500/25 text-rose-600 dark:text-rose-400 bg-rose-500/10"
           )}>
+          <span
+            className={cn(
+              "size-1.5 rounded-full shrink-0",
+              isOnline ? "bg-emerald-500/85" : "bg-rose-500/85"
+            )}
+          />
           {isOnline ? t("node.online") : t("node.offline")}
         </span>
       </CardHeader>
@@ -165,10 +171,10 @@ export const NodeGrid = ({
                 <span
                   ref={enableFinanceWidget ? setPriceTagElement : undefined}
                   className={cn(
-                    "inline-flex items-center gap-1 font-medium text-primary/90 tabular-nums whitespace-nowrap",
-                    enableFinanceWidget && "cursor-pointer hover:underline"
+                    "inline-flex items-center gap-1 font-medium text-secondary-foreground tabular-nums whitespace-nowrap",
+                    enableFinanceWidget && "cursor-pointer hover:text-primary hover:underline"
                   )}>
-                  <span>💰</span>
+                  <Wallet className="size-3 opacity-65 shrink-0" />
                   <span>{price}</span>
                 </span>
                 <FinancePriceTag node={node} triggerElement={priceTagElement} />
@@ -180,14 +186,14 @@ export const NodeGrid = ({
                   "inline-flex items-center gap-1 tabular-nums whitespace-nowrap",
                   expiryToneClass
                 )}>
-                <span>📅</span>
+                <Calendar className="size-3 opacity-65 shrink-0" />
                 <span>{daysLeftBadgeText}</span>
               </span>
             )}
             {customTagList.length > 0 && <Tag tags={customTagList} />}
           </div>
           {ipStackLabel && (
-            <span className="shrink-0 rounded-md bg-(--accent-9) text-white px-2 py-0.5 text-[11px] font-semibold leading-tight tracking-tight">
+            <span className="shrink-0 rounded-md border border-black/[0.08] dark:border-white/[0.12] bg-black/[0.04] dark:bg-white/[0.08] text-secondary-foreground px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight">
               {ipStackLabel}
             </span>
           )}
@@ -385,14 +391,10 @@ export const NodeGrid = ({
               {t("node.load")}
             </span>
             {isOnline && stats ? (
-              <div className="flex items-center justify-end gap-2 font-medium tabular-nums">
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  {stats.load.toFixed(2)}
-                </span>
-                <span className="text-primary">{stats.load5.toFixed(2)}</span>
-                <span className="text-sky-600 dark:text-sky-400">
-                  {stats.load15.toFixed(2)}
-                </span>
+              <div className="flex items-center justify-end gap-2 font-medium tabular-nums text-primary/90">
+                <span>{stats.load.toFixed(2)}</span>
+                <span className="text-secondary-foreground">{stats.load5.toFixed(2)}</span>
+                <span className="text-secondary-foreground/80">{stats.load15.toFixed(2)}</span>
               </div>
             ) : (
               <span className="tabular-nums text-right text-secondary-foreground">
@@ -404,12 +406,14 @@ export const NodeGrid = ({
             <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
               {t("node.network")}
             </span>
-            <div className="flex items-center justify-end gap-2 font-medium tabular-nums text-right">
-              <span className="text-emerald-600 dark:text-emerald-400">
-                ▼ {stats ? formatBytes(stats.net_in, true) : t("node.notAvailable")}
+            <div className="flex items-center justify-end gap-2.5 font-medium tabular-nums text-right text-primary/90">
+              <span className="inline-flex items-center gap-1">
+                <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
+                <span>{stats ? formatBytes(stats.net_in, true) : t("node.notAvailable")}</span>
               </span>
-              <span className="text-sky-600 dark:text-sky-400">
-                ▲ {stats ? formatBytes(stats.net_out, true) : t("node.notAvailable")}
+              <span className="inline-flex items-center gap-1">
+                <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
+                <span>{stats ? formatBytes(stats.net_out, true) : t("node.notAvailable")}</span>
               </span>
             </div>
           </div>
@@ -418,21 +422,25 @@ export const NodeGrid = ({
               <span className="w-14 shrink-0 whitespace-nowrap font-medium text-secondary-foreground">
                 {t("node.traffic")}
               </span>
-              <div className="flex items-center justify-end gap-1.5 flex-wrap font-medium tabular-nums text-right">
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  ▼ {stats ? formatBytes(stats.net_total_down) : t("node.notAvailable")}
+              <div className="flex items-center justify-end gap-2 flex-wrap font-medium tabular-nums text-right text-primary/90">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
+                  <span>{stats ? formatBytes(stats.net_total_down) : t("node.notAvailable")}</span>
                 </span>
-                <span className="text-sky-600 dark:text-sky-400">
-                  ▲ {stats ? formatBytes(stats.net_total_up) : t("node.notAvailable")}
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
+                  <span>{stats ? formatBytes(stats.net_total_up) : t("node.notAvailable")}</span>
                 </span>
                 {trafficLimitEnabled && (
                   <>
-                    <span className="text-secondary-foreground/60">/</span>
-                    <span className="text-amber-600 dark:text-amber-400">
-                      📦{" "}
-                      {trafficLimitInfinite
-                        ? "∞"
-                        : formatBytes(node.traffic_limit ?? 0)}
+                    <span className="text-secondary-foreground/45">/</span>
+                    <span className="inline-flex items-center gap-1 text-secondary-foreground">
+                      <Package className="size-3 opacity-65 shrink-0" />
+                      <span>
+                        {trafficLimitInfinite
+                          ? "∞"
+                          : formatBytes(node.traffic_limit ?? 0)}
+                      </span>
                     </span>
                   </>
                 )}

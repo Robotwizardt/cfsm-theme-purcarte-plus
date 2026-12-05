@@ -170,7 +170,7 @@ const Footer = forwardRef<
       <Card
         className={cn(
           selectedFooterStyle !== "followContent" ? "rounded-none" : "",
-          "px-4 py-2.5 w-full min-w-0 flex items-center justify-between inset-shadow-sm inset-shadow-(color:--accent-a4)"
+          "px-4 py-2.5 w-full min-w-0 flex items-center justify-between"
         )}>
         {hasContent ? (
           <div className="flex w-full min-w-0 flex-col gap-1.5">
@@ -193,7 +193,7 @@ const Footer = forwardRef<
                     href="https://github.com/huilang-me/CF-Server-Monitor/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-(--accent-11) hover:underline transition-colors">
+                    className="text-primary/80 hover:text-primary hover:underline transition-colors">
                     CF-Server-Monitor
                   </a>
                   <span className="opacity-50">|</span>
@@ -201,7 +201,7 @@ const Footer = forwardRef<
                     href="https://github.com/Robotwizardt/cfsm-theme-purcarte-plus"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-(--accent-11) hover:underline transition-colors">
+                    className="text-primary/80 hover:text-primary hover:underline transition-colors">
                     PurCarte-Plus
                   </a>
                 </p>

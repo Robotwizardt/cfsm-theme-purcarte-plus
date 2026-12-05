@@ -105,9 +105,9 @@ const HomePage: React.FC<HomePageProps> = ({
           {groupedSections.map((group) => (
             <section key={group.name} className="space-y-2.5">
               <div className="inline-flex items-center gap-1.5 purcarte-blur theme-card-style px-2.5 py-1 text-xs font-semibold tracking-wider text-primary">
-                <span className="text-(--accent-10)">#</span>
+                <span className="text-secondary-foreground/75">#</span>
                 <span>{group.name.toUpperCase()}</span>
-                <span className="text-secondary-foreground/85 tabular-nums">
+                <span className="text-secondary-foreground/80 tabular-nums">
                   [{group.nodes.length}]
                 </span>
               </div>
@@ -154,7 +154,7 @@ const HomePage: React.FC<HomePageProps> = ({
                 }
               />
             )}
-            <span className="font-mono text-base font-bold text-(--accent-10) shrink-0">
+            <span className="font-mono text-base font-semibold text-secondary-foreground/75 shrink-0">
               $
             </span>
             {enableTitle && (
@@ -165,14 +165,14 @@ const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {enableViewModeSwitcher && (
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.10] bg-black/[0.04] dark:bg-white/[0.06] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                   viewMode === "grid" || viewMode === "compact"
-                    ? "bg-(--accent-9) text-white shadow-xs"
+                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
                 <Rows3 className="size-3.5" />
@@ -182,9 +182,9 @@ const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setViewMode("ring")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                   viewMode === "ring"
-                    ? "bg-(--accent-9) text-white shadow-xs"
+                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
                 <CircleDot className="size-3.5" />
@@ -194,9 +194,9 @@ const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setViewMode("table")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                   viewMode === "table"
-                    ? "bg-(--accent-9) text-white shadow-xs"
+                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
                 <Table2 className="size-3.5" />
@@ -206,9 +206,9 @@ const HomePage: React.FC<HomePageProps> = ({
                 type="button"
                 onClick={() => setViewMode("map")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                   viewMode === "map"
-                    ? "bg-(--accent-9) text-white shadow-xs"
+                    ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
                     : "text-secondary-foreground hover:text-primary"
                 )}>
                 <Globe className="size-3.5" />
@@ -219,7 +219,7 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {regionCounts.length > 0 && (
-          <div className="pt-3 mt-3 border-t border-white/35 dark:border-white/10 flex flex-wrap items-center gap-2">
+          <div className="pt-3 mt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-2">
             {regionCounts.map((region) => {
               const active = selectedRegion === region.code;
               return (
@@ -230,17 +230,17 @@ const HomePage: React.FC<HomePageProps> = ({
                     setSelectedRegion(active ? ALL_REGION : region.code)
                   }
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                     active
-                      ? "border-(--accent-9) bg-(--accent-9) text-white shadow-xs"
-                      : "border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] text-primary hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      ? "border-black/[0.12] dark:border-white/25 bg-white/90 dark:bg-white/[0.18] text-primary shadow-xs font-semibold"
+                      : "border-black/[0.06] dark:border-white/[0.10] bg-black/[0.03] dark:bg-white/[0.05] text-primary/90 hover:bg-white/75 dark:hover:bg-white/[0.12]"
                   )}>
                   <Flag flag={region.sampleFlag} size="4" />
                   <span>{region.code}</span>
                   <span
                     className={cn(
                       "tabular-nums",
-                      active ? "text-white/90" : "text-secondary-foreground"
+                      active ? "text-primary/80" : "text-secondary-foreground"
                     )}>
                     {region.count}
                   </span>

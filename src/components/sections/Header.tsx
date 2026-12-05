@@ -171,16 +171,16 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
   }
 
   return (
-    <div className="inline-flex items-center rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-0.5 gap-0.5">
+    <div className="inline-flex items-center rounded-lg border border-black/[0.06] dark:border-white/[0.10] bg-black/[0.04] dark:bg-white/[0.06] p-0.5 gap-0.5">
       <button
         type="button"
         onClick={() => setAppearance("system")}
         title={t("header.systemMode")}
         aria-label={t("header.systemMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer",
+          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
           rawAppearance === "system"
-            ? "bg-(--accent-9) text-white shadow-xs"
+            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Monitor className="size-3.5" />
@@ -191,9 +191,9 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
         title={t("header.darkMode")}
         aria-label={t("header.darkMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer",
+          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
           rawAppearance === "dark"
-            ? "bg-(--accent-9) text-white shadow-xs"
+            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Moon className="size-3.5" />
@@ -204,9 +204,9 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
         title={t("header.lightMode")}
         aria-label={t("header.lightMode")}
         className={cn(
-          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-colors cursor-pointer",
+          "h-6 w-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer",
           rawAppearance === "light"
-            ? "bg-(--accent-9) text-white shadow-xs"
+            ? "bg-white/90 dark:bg-white/[0.16] text-primary shadow-xs"
             : "text-secondary-foreground hover:text-primary"
         )}>
         <Sun className="size-3.5" />
@@ -241,7 +241,7 @@ const AdminButton = ({ isMobile }: { isMobile?: boolean }) => {
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 w-7 p-0 rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+        className="h-7 w-7 p-0 rounded-lg border border-black/[0.06] dark:border-white/[0.10] bg-black/[0.03] dark:bg-white/[0.06] hover:bg-white/75 dark:hover:bg-white/[0.12]">
         <Settings className="size-3.5 text-primary" />
       </Button>
     </a>

@@ -343,68 +343,80 @@ export const StatsBar = (props: StatsBarProps) => {
     <Card className="p-0 overflow-hidden my-3">
       <div
         className={cn(
-          "grid divide-y lg:divide-y-0 lg:divide-x divide-white/35 dark:divide-white/10 text-center",
+          "grid divide-y lg:divide-y-0 lg:divide-x divide-black/[0.06] dark:divide-white/[0.08] text-center",
           showRemainingValue ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"
         )}>
         <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-xs font-medium text-secondary-foreground">
+          <span className="text-[11px] font-medium text-secondary-foreground">
             {t("statsBar.servers", { defaultValue: "服务器" })}
           </span>
           <div className="text-sm font-semibold tabular-nums">
             {loading ? (
               "..."
             ) : (
-              <>
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  {t("node.online")}:{stats.onlineCount}
+              <div className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-primary">
+                  <span className="size-1.5 rounded-full bg-emerald-500/85" />
+                  <span>
+                    {t("node.online")} {stats.onlineCount}
+                  </span>
                 </span>
-                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
-                <span className="text-rose-500/85">
-                  {t("node.offline")}:{offlineCount}
+                <span className="text-secondary-foreground/40 font-normal">/</span>
+                <span
+                  className={
+                    offlineCount > 0
+                      ? "text-rose-600/90 dark:text-rose-400/90"
+                      : "text-secondary-foreground"
+                  }>
+                  {t("node.offline")} {offlineCount}
                 </span>
-              </>
+              </div>
             )}
           </div>
         </div>
 
         <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-xs font-medium text-secondary-foreground">
+          <span className="text-[11px] font-medium text-secondary-foreground">
             {t("statsBar.traffic")}
           </span>
-          <div className="text-sm font-semibold tabular-nums">
+          <div className="text-sm font-semibold tabular-nums text-primary">
             {loading ? (
               "..."
             ) : (
-              <>
-                <span className="text-rose-500 dark:text-rose-400">
-                  {t("node.downloadPrefix")} {formatBytes(stats.totalTrafficDown)}
+              <div className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
+                  <span>{formatBytes(stats.totalTrafficDown)}</span>
                 </span>
-                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
-                <span className="text-sky-600 dark:text-sky-400">
-                  {t("node.uploadPrefix")} {formatBytes(stats.totalTrafficUp)}
+                <span className="text-secondary-foreground/40 font-normal">/</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
+                  <span>{formatBytes(stats.totalTrafficUp)}</span>
                 </span>
-              </>
+              </div>
             )}
           </div>
         </div>
 
         <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
-          <span className="text-xs font-medium text-secondary-foreground">
+          <span className="text-[11px] font-medium text-secondary-foreground">
             {t("statsBar.networkSpeed")}
           </span>
-          <div className="text-sm font-semibold tabular-nums">
+          <div className="text-sm font-semibold tabular-nums text-primary">
             {loading ? (
               "..."
             ) : (
-              <>
-                <span className="text-emerald-600 dark:text-emerald-400">
-                  {t("node.downloadPrefix")} {formatBytes(stats.currentSpeedDown, true)}
+              <div className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-emerald-600/80 dark:text-emerald-400/80">↓</span>
+                  <span>{formatBytes(stats.currentSpeedDown, true)}</span>
                 </span>
-                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
-                <span className="text-sky-600 dark:text-sky-400">
-                  {t("node.uploadPrefix")} {formatBytes(stats.currentSpeedUp, true)}
+                <span className="text-secondary-foreground/40 font-normal">/</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-sky-600/80 dark:text-sky-400/80">↑</span>
+                  <span>{formatBytes(stats.currentSpeedUp, true)}</span>
                 </span>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -413,11 +425,11 @@ export const StatsBar = (props: StatsBarProps) => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("toggle-finance-widget"))}
-            className="px-4 py-3 flex flex-col items-center justify-center gap-1 hover:bg-(--gray-a2)/45 transition-colors cursor-pointer">
-            <span className="text-xs font-medium text-secondary-foreground">
+            className="px-4 py-3 flex flex-col items-center justify-center gap-1 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors cursor-pointer">
+            <span className="text-[11px] font-medium text-secondary-foreground">
               {t("statsBar.remainingValue", { defaultValue: "剩余价值" })}
             </span>
-            <div className="text-sm font-semibold tabular-nums text-rose-500 dark:text-rose-400">
+            <div className="text-sm font-semibold tabular-nums text-primary">
               {loading ? (
                 "..."
               ) : (
