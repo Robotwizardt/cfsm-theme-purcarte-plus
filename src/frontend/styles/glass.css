@@ -1,0 +1,341 @@
+/* ==========================================================================
+   CF-Server-Monitor - Frosted Glassmorphism Layer (PurCarte-Plus Style)
+   ========================================================================== */
+
+:root {
+  --glass-surface: rgba(15, 20, 30, 0.46);
+  --glass-surface-hover: rgba(24, 32, 48, 0.6);
+  --glass-sub: rgba(15, 20, 30, 0.34);
+  --glass-control: rgba(22, 30, 44, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-divider: rgba(255, 255, 255, 0.09);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --glass-blur: blur(12px) saturate(1.4);
+  --glass-track: rgba(255, 255, 255, 0.14);
+}
+
+body.light {
+  --glass-surface: rgba(255, 255, 255, 0.36);
+  --glass-surface-hover: rgba(255, 255, 255, 0.52);
+  --glass-sub: rgba(255, 255, 255, 0.26);
+  --glass-control: rgba(255, 255, 255, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-divider: rgba(15, 23, 42, 0.1);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 4px 20px rgba(15, 23, 42, 0.07);
+  --glass-blur: blur(12px) saturate(1.5);
+  --glass-track: rgba(15, 23, 42, 0.14);
+  --text-primary: #1a202c;
+  --text-secondary: #374151;
+  --text-muted: rgba(26, 32, 44, 0.78);
+  --border-color: rgba(255, 255, 255, 0.55);
+  --border-active: rgba(15, 23, 42, 0.24);
+}
+
+/* Default fallback wallpaper; Worker custom_bg uses !important and overrides this */
+body {
+  background-color: var(--bg-primary);
+  background-image: url('../assets/default-background-image.jpg');
+  background-size: cover;
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 767px) {
+  body {
+    background-image: none;
+    background-color: transparent;
+    background-attachment: scroll;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+    z-index: -1;
+    background-color: var(--bg-primary);
+    background-image: url('../assets/default-background-image.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Subtle glass readability veil inside scroll area without breaking Worker bg */
+body.mikus-theme .mikus-global-stats,
+body.mikus-theme .server-card,
+body.mikus-theme .terminal-header,
+body.mikus-theme .nav-area {
+  /* Allow Mikus styling precedence when intentionally enabled */
+}
+
+/* Outer Frosted Glass Panels (never nest backdrop-filter) */
+body:not(.mikus-theme) .terminal-header {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-divider);
+  border-radius: 8px 8px 0 0;
+  box-shadow: var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .nav-area,
+body:not(.mikus-theme) .nav-bar {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .global-stats {
+  background: var(--glass-divider);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .stat-item {
+  background: var(--glass-surface);
+}
+
+body:not(.mikus-theme) .stat-action-item:hover {
+  background: var(--glass-surface-hover);
+}
+
+body:not(.mikus-theme) .group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  margin-bottom: 12px;
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .server-card,
+body:not(.mikus-theme) .server-card.server-card-ring {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .server-card:hover,
+body:not(.mikus-theme) .server-card.server-card-ring:hover {
+  background: var(--glass-surface-hover);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), var(--glass-inset);
+}
+
+body.light:not(.mikus-theme) .server-card:hover,
+body.light:not(.mikus-theme) .server-card.server-card-ring:hover {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), var(--glass-inset);
+}
+
+/* Sub-panels inside frosted cards use translucent tint without nested backdrop-filter */
+body:not(.mikus-theme) .ping-panel,
+body:not(.mikus-theme) .three-net-panel,
+body:not(.mikus-theme) .server-card-network-panel {
+  background: var(--glass-sub);
+  border: 1px solid var(--glass-divider);
+  border-radius: 6px;
+}
+
+body:not(.mikus-theme) .three-net-panel-ring {
+  background: transparent;
+  border: 0;
+}
+
+body:not(.mikus-theme) .server-card-ring-divider {
+  border-top: 1px solid var(--glass-divider);
+}
+
+body:not(.mikus-theme) .server-card-network-row + .server-card-network-row {
+  border-top: 1px solid var(--glass-divider);
+}
+
+/* Progress bars and ring tracks stay crisp over frosted cards */
+body:not(.mikus-theme) .stat-bar-container,
+body:not(.mikus-theme) .server-card-limit-bar {
+  background: var(--glass-track);
+  opacity: 1;
+}
+
+body:not(.mikus-theme) .metric-ring-track {
+  border-color: var(--glass-track);
+  opacity: 1;
+}
+
+body.light:not(.mikus-theme) .metric-ring-progress {
+  background: conic-gradient(
+    from -90deg,
+    var(--ring-color) 0 calc(var(--ring-value) * 1%),
+    rgba(15, 23, 42, 0.05) 0 100%
+  );
+}
+
+body.light:not(.mikus-theme) .metric-ring-swap-track {
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+/* Table, Map, Detail Host & Charts, Footer, Controls, Modals */
+body:not(.mikus-theme) .table-container {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .terminal-table th {
+  background: var(--glass-sub);
+  border-bottom: 1px solid var(--glass-divider);
+}
+
+body:not(.mikus-theme) .terminal-table td {
+  border-bottom: 1px solid var(--glass-divider);
+}
+
+body:not(.mikus-theme) .terminal-table tr:hover {
+  background: var(--glass-surface-hover);
+}
+
+body:not(.mikus-theme) .host-card {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .host-card-header {
+  background: var(--glass-sub);
+  border-bottom: 1px solid var(--glass-divider);
+}
+
+body:not(.mikus-theme) .sysinfo-grid {
+  background: var(--glass-divider);
+}
+
+body:not(.mikus-theme) .sysinfo-item {
+  background: var(--glass-surface);
+}
+
+body:not(.mikus-theme) .sysinfo-item:hover {
+  background: var(--glass-surface-hover);
+}
+
+body:not(.mikus-theme) .chart-card {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .chart-card:hover {
+  border-color: var(--accent-cyan);
+}
+
+body:not(.mikus-theme) .chart-card-header {
+  background: var(--glass-sub);
+  border-bottom: 1px solid var(--glass-divider);
+}
+
+body:not(.mikus-theme) .map-wrapper {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) #map-container {
+  background: var(--glass-sub);
+}
+
+body:not(.mikus-theme) .footer,
+body:not(.mikus-theme) .status-bar {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+body:not(.mikus-theme) .view-toggle,
+body:not(.mikus-theme) .time-selector,
+body:not(.mikus-theme) .filter-tag:not(.active),
+body:not(.mikus-theme) .admin-link-header,
+body:not(.mikus-theme) .back-btn,
+body:not(.mikus-theme) .btn:not(.btn-primary),
+body:not(.mikus-theme) .lang-select,
+body:not(.mikus-theme) .theme-toggle {
+  background: var(--glass-control);
+  border-color: var(--glass-border);
+}
+
+body:not(.mikus-theme) .filter-tag:not(.active):hover,
+body:not(.mikus-theme) .admin-link-header:hover,
+body:not(.mikus-theme) .back-btn:hover,
+body:not(.mikus-theme) .btn:not(.btn-primary):hover {
+  background: var(--glass-surface-hover);
+}
+
+body:not(.mikus-theme) .lang-select option {
+  background: var(--bg-card-solid);
+  color: var(--text-primary);
+}
+
+body:not(.mikus-theme) .filter-more-menu {
+  background: var(--bg-card-solid);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+body:not(.mikus-theme) .modal-dialog,
+body:not(.mikus-theme) .theme-config-drawer,
+body:not(.mikus-theme) .main-panel,
+body:not(.mikus-theme) .settings-section,
+body:not(.mikus-theme) .login-container,
+body:not(.mikus-theme) .disabled-container {
+  background: var(--glass-surface);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* Tooltips remain solid and razor-sharp over frosted glass */
+body.light .three-net-bucket::before,
+body.light .three-net-bucket::after,
+body.light .card-meta-tooltip,
+body.light .card-meta-tooltip::before {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #1a202c;
+}
