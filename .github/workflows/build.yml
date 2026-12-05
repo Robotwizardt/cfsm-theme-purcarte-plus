@@ -1,0 +1,77 @@
+name: Build CFSM Theme
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-dist-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build theme bundle
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TITLE: ${{ secrets.TITLE }}
+          BACKGROUND_IMAGE: ${{ secrets.BACKGROUND_IMAGE }}
+          CSP_API: ${{ secrets.CSP_API }}
+          CSP_STATIC: ${{ secrets.CSP_STATIC }}
+        run: npm run build
+
+      - name: Verify dist layout
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          extra=$(find dist -mindepth 1 -maxdepth 1 ! -name index.html ! -name assets)
+          if [ -n "$extra" ]; then
+            echo "Unexpected entries in dist/: $extra"
+            exit 1
+          fi
+
+      - name: Publish index.html and assets to dist branch
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%B)
+          rm -rf /tmp/dist-repo
+          mkdir -p /tmp/dist-repo
+
+          if git ls-remote --exit-code --heads origin dist >/dev/null 2>&1; then
+            git clone --branch dist --single-branch --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/dist-repo
+          else
+            git init -b dist /tmp/dist-repo
+            git -C /tmp/dist-repo remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          fi
+
+          find /tmp/dist-repo -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r dist/index.html dist/assets /tmp/dist-repo/
+
+          git -C /tmp/dist-repo config user.name "github-actions[bot]"
+          git -C /tmp/dist-repo config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/dist-repo add -A
+
+          if git -C /tmp/dist-repo diff --cached --quiet; then
+            echo "No changes to publish on dist branch."
+          else
+            git -C /tmp/dist-repo commit -m "$COMMIT_MSG"
+            git -C /tmp/dist-repo push origin dist
+          fi
