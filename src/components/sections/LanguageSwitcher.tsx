@@ -77,7 +77,7 @@ export const LanguageSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 px-2.5 gap-1.5 rounded-lg border border-black/[0.06] dark:border-white/[0.10] bg-black/[0.03] dark:bg-white/[0.06] text-xs font-medium text-primary hover:bg-white/75 dark:hover:bg-white/[0.12]">
+          className="h-7 px-2.5 gap-1.5 rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] text-xs font-medium text-primary hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
           <Globe className="size-3.5 text-secondary-foreground shrink-0" />
           <span className="whitespace-nowrap">{currentLangName}</span>
           <ChevronDown className="size-3 text-secondary-foreground/75 shrink-0" />

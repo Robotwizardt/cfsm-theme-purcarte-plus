@@ -165,7 +165,7 @@ const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {enableViewModeSwitcher && (
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-black/[0.06] dark:border-white/[0.10] bg-black/[0.04] dark:bg-white/[0.06] p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
@@ -219,7 +219,7 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {regionCounts.length > 0 && (
-          <div className="pt-3 mt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center gap-2">
+          <div className="pt-3 mt-3 border-t border-white/35 dark:border-white/10 flex flex-wrap items-center gap-2">
             {regionCounts.map((region) => {
               const active = selectedRegion === region.code;
               return (
@@ -232,8 +232,8 @@ const HomePage: React.FC<HomePageProps> = ({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
                     active
-                      ? "border-black/[0.12] dark:border-white/25 bg-white/90 dark:bg-white/[0.18] text-primary shadow-xs font-semibold"
-                      : "border-black/[0.06] dark:border-white/[0.10] bg-black/[0.03] dark:bg-white/[0.05] text-primary/90 hover:bg-white/75 dark:hover:bg-white/[0.12]"
+                      ? "border-white/65 dark:border-white/25 bg-white/85 dark:bg-white/[0.18] text-primary shadow-xs font-semibold"
+                      : "border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] text-primary hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                   )}>
                   <Flag flag={region.sampleFlag} size="4" />
                   <span>{region.code}</span>

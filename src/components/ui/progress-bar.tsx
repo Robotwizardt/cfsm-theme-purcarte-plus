@@ -15,7 +15,7 @@ export const ProgressBar = ({
 
   return (
     <div
-      className={`w-full bg-black/[0.06] dark:bg-white/[0.09] rounded-full ${h} overflow-hidden`}>
+      className={`w-full bg-white/45 dark:bg-white/[0.12] rounded-full ${h} overflow-hidden`}>
       <div
         className={`${h} ${progressRoundedClass} transition-all duration-500 ${getProgressBarClass(
           clampedValue

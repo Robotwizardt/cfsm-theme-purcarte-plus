@@ -39,7 +39,7 @@ export const CircleProgress: React.FC<CircleProgressProps> = ({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          className="stroke-black/[0.08] dark:stroke-white/[0.12]"
+          className="stroke-white/45 dark:stroke-white/[0.14]"
           strokeWidth={strokeWidth}
           fill="none"
         />

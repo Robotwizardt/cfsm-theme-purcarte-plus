@@ -193,7 +193,7 @@ export const NodeGrid = ({
             {customTagList.length > 0 && <Tag tags={customTagList} />}
           </div>
           {ipStackLabel && (
-            <span className="shrink-0 rounded-md border border-black/[0.08] dark:border-white/[0.12] bg-black/[0.04] dark:bg-white/[0.08] text-secondary-foreground px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight">
+            <span className="shrink-0 rounded-md border border-white/50 dark:border-white/14 bg-white/35 dark:bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-primary/85 px-1.5 py-0.5 text-[11px] font-medium leading-tight tracking-tight">
               {ipStackLabel}
             </span>
           )}

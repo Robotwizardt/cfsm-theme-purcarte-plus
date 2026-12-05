@@ -262,7 +262,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Nilai Blur"
     },
     "type": "number",
-    "default": 16,
+    "default": 12,
     "help": {
       "zh-CN": "调整模糊值大小，数值越大模糊效果越明显，建议值为 5-20，为 0 则表示不启用模糊效果",
       "zh-TW": "調整模糊值大小，數值越大模糊效果越明顯，建議值為 5-20，為 0 則表示不啟用模糊效果",
@@ -281,7 +281,7 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Warna Latar Blur"
     },
     "type": "string",
-    "default": "rgba(255, 255, 255, 0.62)|rgba(18, 24, 36, 0.62)",
+    "default": "rgba(255, 255, 255, 0.36)|rgba(15, 20, 30, 0.46)",
     "help": {
       "zh-CN": "调整模糊背景色，推荐 rgba 颜色值，使用“|”分隔亮色模式和暗色模式的颜色值，填写单个则同时用于亮暗模式",
       "zh-TW": "調整模糊背景色，推薦 rgba 顏色值，使用“|”分隔亮色模式和暗色模式的顏色值，填寫單個則同時用於亮暗模式",
