@@ -338,7 +338,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
         right: isSettingsOpen && !isMobile ? "var(--setting-width)" : "0",
       }}>
       <Card className="rounded-none w-full flex items-center justify-center">
-        <div className="w-(--main-width) max-w-screen-2xl py-2 flex items-center justify-between gap-3">
+        <div className="w-(--main-width) max-w-[1600px] py-2 flex items-center justify-between gap-3">
           <Link
             to="/"
             className="flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"

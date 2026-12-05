@@ -90,13 +90,13 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Lebar Konten Utama"
     },
     "type": "number",
-    "default": 85,
+    "default": 96,
     "help": {
-      "zh-CN": "调整主要内容的最大宽度，单位为视口宽度的百分比（vw），建议值为 80-90",
-      "zh-TW": "調整主要內容的最大寬度，單位為視口寬度的百分比（vw），建議值為 80-90",
-      "en": "Adjust the max width of main content in viewport width percentage (vw). Recommended: 80-90.",
-      "ja": "メインコンテンツの最大幅をビューポート幅のパーセンテージ（vw）で調整します。推奨値：80-90。",
-      "id": "Sesuaikan lebar maksimum konten utama dalam persentase lebar viewport (vw). Disarankan: 80-90."
+      "zh-CN": "调整主要内容的最大宽度，单位为视口宽度的百分比（vw），建议值为 85-100（上限 1600px）",
+      "zh-TW": "調整主要內容的最大寬度，單位為視口寬度的百分比（vw），建議值為 85-100（上限 1600px）",
+      "en": "Adjust the max width of main content in viewport width percentage (vw). Recommended: 85-100 (max 1600px).",
+      "ja": "メインコンテンツの最大幅をビューポート幅のパーセンテージ（vw）で調整します。推奨値：85-100（上限1600px）。",
+      "id": "Sesuaikan lebar maksimum konten utama dalam persentase lebar viewport (vw). Disarankan: 85-100 (maks 1600px)."
     }
   },
   {

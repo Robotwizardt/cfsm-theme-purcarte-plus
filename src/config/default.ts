@@ -92,7 +92,7 @@ export interface ConfigOptions {
 export const DEFAULT_CONFIG: ConfigOptions = {
   isShowConfigEditButtonInLogined: true,
   enableLocalStorage: true,
-  mainWidth: 85,
+  mainWidth: 96,
   backgroundMode: "image",
   backgroundImage: "./assets/default-background-image.jpg",
   backgroundImageMobile: "",
