@@ -132,8 +132,8 @@ export const NodeGrid = ({
           <Info className="h-5 w-5" />
         </button>
       </CardHeader>
-      <CardContent className="flex-grow space-y-3 text-sm text-nowrap">
-        <div className="flex flex-wrap gap-1 mb-2" data-section="tags">
+      <CardContent className="flex-grow space-y-2.5 text-sm text-nowrap">
+        <div className="flex flex-wrap gap-1" data-section="tags">
           <Tag
             tags={enhancedTagList}
             getTagInteraction={({ index }) =>
@@ -144,156 +144,178 @@ export const NodeGrid = ({
           />
           <FinancePriceTag node={node} triggerElement={priceTagElement} />
         </div>
-        <div className="border-t border-(--gray-a4) my-2"></div>
+        <div className="border-t border-(--gray-a4)"></div>
         {isShowHWBarInCard && (
-          <div className="flex items-center justify-around whitespace-nowrap">
+          <div className="flex items-center justify-between px-1 text-xs font-medium whitespace-nowrap">
             <div className="flex items-center gap-1">
-              <CpuIcon className="size-4 text-blue-600 flex-shrink-0" />
-              <span>
+              <CpuIcon className="size-3.5 text-blue-600 flex-shrink-0" />
+              <span className="tabular-nums">
                 {node.cpu_cores} {t("node.cores")}
               </span>
             </div>
             <div className="flex items-center gap-1">
-              <MemoryStickIcon className="size-4 text-green-600 flex-shrink-0" />
-              <span>{formatBytes(node.mem_total)}</span>
+              <MemoryStickIcon className="size-3.5 text-green-600 flex-shrink-0" />
+              <span className="tabular-nums">{formatBytes(node.mem_total)}</span>
             </div>
             <div className="flex items-center gap-1">
-              <HardDriveIcon className="size-4 text-red-600 flex-shrink-0" />
-              <span>{formatBytes(node.disk_total)}</span>
+              <HardDriveIcon className="size-3.5 text-red-600 flex-shrink-0" />
+              <span className="tabular-nums">{formatBytes(node.disk_total)}</span>
             </div>
           </div>
         )}
-        <div className={`${isShowValueUnderProgressBar ? "mb-1" : ""}`}>
-          <div className="flex items-center justify-between">
-            <span>{t("node.cpu")}</span>
-            <div className="w-3/4 flex items-center gap-2">
-              <ProgressBar value={cpuUsage} />
-              <span className="w-12 text-right tabular-nums">{cpuUsage.toFixed(0)}%</span>
-            </div>
-          </div>
-          {isShowValueUnderProgressBar && (
-            <div className="flex text-xs items-center justify-between text-secondary-foreground">
-              <span>
-                {node.cpu_cores} {t("node.cores")}
+        <div className="space-y-1.5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                {t("node.cpu")}
               </span>
-            </div>
-          )}
-        </div>
-        <div className={`${isShowValueUnderProgressBar ? "mb-1" : ""}`}>
-          <div className="flex items-center justify-between">
-            <span>{t("node.mem")}</span>
-            <div className="w-3/4 flex items-center gap-2">
-              <ProgressBar value={memUsage} />
-              <span className="w-12 text-right tabular-nums">{memUsage.toFixed(0)}%</span>
-            </div>
-          </div>
-          {isShowValueUnderProgressBar && (
-            <div className="flex text-xs items-center justify-between text-secondary-foreground">
-              <span>
-                {node.mem_total > 0
-                  ? `${formatBytes(node.mem_total)}`
-                  : t("node.notAvailable")}
-              </span>
-              <span>
-                {stats ? `${formatBytes(stats.ram)}` : t("node.notAvailable")}
-              </span>
-            </div>
-          )}
-        </div>
-        {enableSwap && (
-          <div className={`${isShowValueUnderProgressBar ? "mb-1" : ""}`}>
-            <div className="flex items-center justify-between">
-              <span>{t("node.swap")}</span>
-              <div className="w-3/4 flex items-center gap-2">
-                <ProgressBar value={swapUsage} />
-                {node.swap_total > 0 ? (
-                  <span className="w-12 text-right tabular-nums">
-                    {swapUsage.toFixed(0)}%
-                  </span>
-                ) : (
-                  <span className="w-12 text-right">{t("node.off")}</span>
-                )}
+              <div className="flex-1 flex items-center gap-2">
+                <ProgressBar value={cpuUsage} />
+                <span className="w-9 text-right text-xs font-medium tabular-nums">
+                  {cpuUsage.toFixed(0)}%
+                </span>
               </div>
             </div>
             {isShowValueUnderProgressBar && (
-              <div className="flex text-xs items-center justify-between text-secondary-foreground">
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
                 <span>
-                  {node.swap_total > 0
-                    ? `${formatBytes(node.swap_total)}`
-                    : t("node.notEnabled")}
+                  {node.cpu_cores} {t("node.cores")}
+                </span>
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                {t("node.mem")}
+              </span>
+              <div className="flex-1 flex items-center gap-2">
+                <ProgressBar value={memUsage} />
+                <span className="w-9 text-right text-xs font-medium tabular-nums">
+                  {memUsage.toFixed(0)}%
+                </span>
+              </div>
+            </div>
+            {isShowValueUnderProgressBar && (
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+                <span>
+                  {stats ? `${formatBytes(stats.ram)}` : t("node.notAvailable")}
                 </span>
                 <span>
-                  {stats
-                    ? `${formatBytes(stats.swap)}`
+                  {node.mem_total > 0
+                    ? `${formatBytes(node.mem_total)}`
                     : t("node.notAvailable")}
                 </span>
               </div>
             )}
           </div>
-        )}
-        <div className={`${isShowValueUnderProgressBar ? "mb-1" : ""}`}>
-          <div className="flex items-center justify-between">
-            <span>{t("node.disk")}</span>
-            <div className="w-3/4 flex items-center gap-2">
-              <ProgressBar value={diskUsage} />
-              <span className="w-12 text-right tabular-nums">{diskUsage.toFixed(0)}%</span>
-            </div>
-          </div>
-          {isShowValueUnderProgressBar && (
-            <div className="flex text-xs items-center justify-between text-secondary-foreground">
-              <span>
-                {node.disk_total > 0
-                  ? `${formatBytes(node.disk_total)}`
-                  : t("node.notAvailable")}
-              </span>
-              <span>
-                {stats ? `${formatBytes(stats.disk)}` : t("node.notAvailable")}
-              </span>
+          {enableSwap && (
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                  {t("node.swap")}
+                </span>
+                <div className="flex-1 flex items-center gap-2">
+                  <ProgressBar value={swapUsage} />
+                  {node.swap_total > 0 ? (
+                    <span className="w-9 text-right text-xs font-medium tabular-nums">
+                      {swapUsage.toFixed(0)}%
+                    </span>
+                  ) : (
+                    <span className="w-9 text-right text-xs text-secondary-foreground/80">
+                      {t("node.off")}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {isShowValueUnderProgressBar && (
+                <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+                  <span>
+                    {stats
+                      ? `${formatBytes(stats.swap)}`
+                      : t("node.notAvailable")}
+                  </span>
+                  <span>
+                    {node.swap_total > 0
+                      ? `${formatBytes(node.swap_total)}`
+                      : t("node.notEnabled")}
+                  </span>
+                </div>
+              )}
             </div>
           )}
-        </div>
-        {showTraffic && selectTrafficProgressStyle === "linear" && (
-          <div className="mb-1">
-            <div className="flex items-center justify-between">
-              <span>{t("node.traffic")}</span>
-              <div className="w-3/4 flex items-center gap-2">
-                <ProgressBar
-                  value={trafficLimitInfinite ? 0 : trafficPercentage}
-                />
-                <span className="w-12 text-right tabular-nums">
-                  {trafficLimitInfinite
-                    ? "∞"
-                    : trafficLimitEnabled
-                    ? `${trafficPercentage.toFixed(0)}%`
-                    : t("node.off")}
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                {t("node.disk")}
+              </span>
+              <div className="flex-1 flex items-center gap-2">
+                <ProgressBar value={diskUsage} />
+                <span className="w-9 text-right text-xs font-medium tabular-nums">
+                  {diskUsage.toFixed(0)}%
                 </span>
               </div>
             </div>
-            <div className="flex text-xs items-center justify-between text-secondary-foreground">
-              <span>
-                {formatTrafficLimit(
-                  node.traffic_limit,
-                  node.traffic_limit_type,
-                  t
-                )}
-              </span>
-              <span className="tabular-nums">
-                {stats
-                  ? `${t("node.uploadPrefix")} ${formatBytes(
-                      stats.net_total_up
-                    )} ${t("node.downloadPrefix")} ${formatBytes(
-                      stats.net_total_down
-                    )}`
-                  : t("node.notAvailable")}
-              </span>
-            </div>
+            {isShowValueUnderProgressBar && (
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+                <span>
+                  {stats ? `${formatBytes(stats.disk)}` : t("node.notAvailable")}
+                </span>
+                <span>
+                  {node.disk_total > 0
+                    ? `${formatBytes(node.disk_total)}`
+                    : t("node.notAvailable")}
+                </span>
+              </div>
+            )}
           </div>
-        )}
-        <div className="border-t border-(--gray-a4) my-2"></div>
-        <div data-section="traffic">
-          <div className="flex justify-between text-xs">
-            <span>{t("node.network")}</span>
-            <div className="tabular-nums">
+          {showTraffic && selectTrafficProgressStyle === "linear" && (
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="w-12 shrink-0 text-xs font-medium text-primary/90">
+                  {t("node.traffic")}
+                </span>
+                <div className="flex-1 flex items-center gap-2">
+                  <ProgressBar
+                    value={trafficLimitInfinite ? 0 : trafficPercentage}
+                  />
+                  <span className="w-9 text-right text-xs font-medium tabular-nums">
+                    {trafficLimitInfinite
+                      ? "∞"
+                      : trafficLimitEnabled
+                      ? `${trafficPercentage.toFixed(0)}%`
+                      : t("node.off")}
+                  </span>
+                </div>
+              </div>
+              <div className="flex text-[11px] leading-tight items-center justify-between text-secondary-foreground/75 mt-0.5 pl-14 tabular-nums">
+                <span>
+                  {formatTrafficLimit(
+                    node.traffic_limit,
+                    node.traffic_limit_type,
+                    t
+                  )}
+                </span>
+                <span>
+                  {stats
+                    ? `${t("node.uploadPrefix")} ${formatBytes(
+                        stats.net_total_up
+                      )} ${t("node.downloadPrefix")} ${formatBytes(
+                        stats.net_total_down
+                      )}`
+                    : t("node.notAvailable")}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="border-t border-(--gray-a4)"></div>
+        <div data-section="traffic" className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="w-12 shrink-0 font-medium text-primary/90">
+              {t("node.network")}
+            </span>
+            <div className="tabular-nums text-right">
               <span>
                 {t("node.uploadPrefix")}{" "}
                 {stats
@@ -307,21 +329,12 @@ export const NodeGrid = ({
             </div>
           </div>
           {showTraffic && selectTrafficProgressStyle === "circular" && (
-            <div className="flex items-center justify-between text-xs mt-2">
-              <span className="w-1/5">{t("node.traffic")}</span>
-              <div className="flex items-center justify-between w-4/5">
-                <div className="flex items-center justify-center w-1/4 h-8">
-                  {trafficLimitEnabled && (
-                    <CircleProgress
-                      value={trafficLimitInfinite ? 0 : trafficPercentage}
-                      maxValue={100}
-                      size={32}
-                      strokeWidth={4}
-                      showPercentage={true}
-                    />
-                  )}
-                </div>
-                <div className="w-3/4 text-right tabular-nums">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="w-12 shrink-0 font-medium text-primary/90">
+                {t("node.traffic")}
+              </span>
+              <div className="flex-1 flex items-center justify-end gap-2.5 min-w-0 tabular-nums">
+                <div className="text-right leading-snug space-y-0.5 min-w-0">
                   <div>
                     <span>
                       {t("node.uploadPrefix")}{" "}
@@ -337,7 +350,7 @@ export const NodeGrid = ({
                     </span>
                   </div>
                   {trafficLimitEnabled && isOnline && stats && (
-                    <div className="text-right">
+                    <div className="text-[11px] text-secondary-foreground/75">
                       {formatTrafficLimit(
                         node.traffic_limit,
                         node.traffic_limit_type,
@@ -346,13 +359,26 @@ export const NodeGrid = ({
                     </div>
                   )}
                 </div>
+                {trafficLimitEnabled && (
+                  <div className="shrink-0 flex items-center justify-center">
+                    <CircleProgress
+                      value={trafficLimitInfinite ? 0 : trafficPercentage}
+                      maxValue={100}
+                      size={32}
+                      strokeWidth={4}
+                      showPercentage={true}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           )}
-        </div>
-        <div className="flex justify-between text-xs">
-          <span>{t("node.load")}</span>
-          <span className="tabular-nums">{load}</span>
+          <div className="flex items-center justify-between text-xs">
+            <span className="w-12 shrink-0 font-medium text-primary/90">
+              {t("node.load")}
+            </span>
+            <span className="tabular-nums text-right">{load}</span>
+          </div>
         </div>
         {(() => {
           const showExpiry =
@@ -363,18 +389,15 @@ export const NodeGrid = ({
             (gridUptimeDisplay === "hideUnset" && (isOnline ? stats : stats?.time));
           if (!showExpiry && !showUptime) return null;
           return (
-            <div className="flex justify-between text-xs tabular-nums">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-secondary-foreground/85 tabular-nums pt-0.5">
               {showExpiry && (
-                <div className="flex justify-start w-full">
+                <div className="flex items-center truncate">
                   <span className="mr-1">{t("node.expiredAt")}</span>
                   <span>{expired_at}</span>
                 </div>
               )}
-              {showExpiry && showUptime && (
-                <div className="border-l border-(--gray-a4) mx-2"></div>
-              )}
               {showUptime && (
-                <div className={`flex w-full ${showExpiry ? "justify-end" : "justify-start"}`}>
+                <div className={`flex items-center truncate ${showExpiry ? "justify-end" : "justify-start"}`}>
                   <span>
                     {isOnline && stats ? (
                       <>

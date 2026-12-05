@@ -213,22 +213,33 @@ export const MiniPingStrip = memo(
     }
 
     const timeoutText = t("common.timeout", { defaultValue: "超时" });
+    const lossText = t("ping.loss", { defaultValue: "丢包" });
+    const visibleItems = summaries.slice(0, compact ? 4 : 8);
+    const count = visibleItems.length;
+    const gridColsClass =
+      count === 1
+        ? "grid-cols-1"
+        : count === 3 || count === 5 || count === 6
+          ? "grid-cols-3"
+          : count >= 7
+            ? "grid-cols-4"
+            : "grid-cols-2";
 
     return (
-      <div className="pt-1.5 border-t border-(--gray-a4)">
-        <div
-          className={`grid ${
-            compact ? "grid-cols-2 gap-1.5" : "grid-cols-2 gap-2"
-          }`}>
-          {summaries.slice(0, compact ? 4 : 8).map((item) => {
+      <div className="pt-2 border-t border-(--gray-a4)">
+        <div className={`grid ${gridColsClass} gap-1.5`}>
+          {visibleItems.map((item) => {
             const isTimeout = item.latestPing === null;
             const lossLabel = formatLossBadge(item.latestLoss);
+            const hasLossAlert =
+              typeof item.latestLoss === "number" && item.latestLoss > 0;
+
             return (
               <div
                 key={item.key}
-                className="flex flex-col gap-0.5 rounded-md bg-(--gray-a2) px-2 py-1 min-w-0">
-                <div className="flex items-center justify-between gap-1 text-[11px] leading-tight">
-                  <span className="flex items-center gap-1 min-w-0 truncate text-secondary-foreground">
+                className="flex flex-col gap-1 rounded-lg border border-(--gray-a4)/45 bg-(--gray-a2)/60 px-2 py-1.5 min-w-0">
+                <div className="flex items-center justify-between gap-1 text-[11px] leading-none">
+                  <span className="flex items-center gap-1 min-w-0 truncate text-secondary-foreground font-medium">
                     <span
                       className="inline-block size-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
@@ -236,24 +247,29 @@ export const MiniPingStrip = memo(
                     <span className="truncate">{item.label}</span>
                   </span>
                   <span
-                    className={`tabular-nums font-medium shrink-0 ${
+                    className={`tabular-nums font-semibold shrink-0 ${
                       isTimeout ? "text-red-500" : "text-primary"
                     }`}>
                     {formatPingBadge(item.latestPing, timeoutText)}
-                    {!compact && lossLabel !== null && item.latestPing !== null
-                      ? ` · ${lossLabel}`
-                      : ""}
                   </span>
                 </div>
                 {!compact && (
-                  <div className="h-[18px] w-full">
-                    <MiniSparklineSvg
-                      points={item.points}
-                      color={item.color}
-                      height={18}
-                      width={96}
-                    />
-                  </div>
+                  <>
+                    <div className="h-[14px] w-full">
+                      <MiniSparklineSvg
+                        points={item.points}
+                        color={item.color}
+                        height={14}
+                        width={84}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] leading-none tabular-nums text-secondary-foreground/75">
+                      <span>{lossText}</span>
+                      <span className={hasLossAlert ? "text-amber-500 font-medium" : ""}>
+                        {lossLabel ?? "--"}
+                      </span>
+                    </div>
+                  </>
                 )}
               </div>
             );
