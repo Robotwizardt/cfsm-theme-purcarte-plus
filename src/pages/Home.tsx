@@ -104,7 +104,7 @@ const HomePage: React.FC<HomePageProps> = ({
         <div className="space-y-5">
           {groupedSections.map((group) => (
             <section key={group.name} className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-lg purcarte-blur border border-(--gray-a4)/60 px-2.5 py-1 text-xs font-semibold tracking-wider text-primary">
+              <div className="inline-flex items-center gap-1.5 purcarte-blur theme-card-style px-2.5 py-1 text-xs font-semibold tracking-wider text-primary">
                 <span className="text-(--accent-10)">#</span>
                 <span>{group.name.toUpperCase()}</span>
                 <span className="text-secondary-foreground/85 tabular-nums">
@@ -165,7 +165,7 @@ const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {enableViewModeSwitcher && (
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-(--gray-a4)/60 bg-(--gray-a2)/55 p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
@@ -219,7 +219,7 @@ const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {regionCounts.length > 0 && (
-          <div className="pt-3 mt-3 border-t border-(--gray-a4)/45 flex flex-wrap items-center gap-2">
+          <div className="pt-3 mt-3 border-t border-white/35 dark:border-white/10 flex flex-wrap items-center gap-2">
             {regionCounts.map((region) => {
               const active = selectedRegion === region.code;
               return (
@@ -233,7 +233,7 @@ const HomePage: React.FC<HomePageProps> = ({
                     "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                     active
                       ? "border-(--accent-9) bg-(--accent-9) text-white shadow-xs"
-                      : "border-(--gray-a4)/70 bg-(--gray-a2)/55 text-primary hover:bg-(--gray-a3)/80"
+                      : "border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] text-primary hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                   )}>
                   <Flag flag={region.sampleFlag} size="4" />
                   <span>{region.code}</span>

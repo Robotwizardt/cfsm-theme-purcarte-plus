@@ -171,7 +171,7 @@ const ThemeSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
   }
 
   return (
-    <div className="inline-flex items-center rounded-lg border border-(--gray-a4)/70 bg-(--gray-a2)/55 p-0.5 gap-0.5">
+    <div className="inline-flex items-center rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] p-0.5 gap-0.5">
       <button
         type="button"
         onClick={() => setAppearance("system")}
@@ -241,7 +241,7 @@ const AdminButton = ({ isMobile }: { isMobile?: boolean }) => {
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 w-7 p-0 rounded-lg border border-(--gray-a4)/70 bg-(--gray-a2)/55 hover:bg-(--gray-a3)/80">
+        className="h-7 w-7 p-0 rounded-lg border border-white/45 dark:border-white/12 bg-white/30 dark:bg-white/[0.06] hover:bg-white/45 dark:hover:bg-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         <Settings className="size-3.5 text-primary" />
       </Button>
     </a>
@@ -337,7 +337,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
       style={{
         right: isSettingsOpen && !isMobile ? "var(--setting-width)" : "0",
       }}>
-      <Card className="rounded-none w-full flex items-center justify-center">
+      <Card className="rounded-none! border-x-0 border-t-0 w-full flex items-center justify-center">
         <div className="w-(--main-width) max-w-[1600px] py-2 flex items-center justify-between gap-3">
           <Link
             to="/"

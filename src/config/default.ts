@@ -101,8 +101,8 @@ export const DEFAULT_CONFIG: ConfigOptions = {
   videoBackgroundUrlMobile: "",
   backgroundAlignment: "cover,top",
   enableBlur: true,
-  blurValue: 5,
-  blurBackgroundColor: "rgba(255, 255, 255, 0.5)|rgba(0, 0, 0, 0.5)",
+  blurValue: 12,
+  blurBackgroundColor: "rgba(255, 255, 255, 0.36)|rgba(15, 20, 30, 0.46)",
   enableTransparentTags: true,
   tagDefaultColorList:
     "lime,cyan,pink,crimson,iris,violet,plum,indigo,blue,jade,mint,grass,teal,sky,red,ruby,tomato,orange,amber,yellow,green,purple,gold,bronze,brown,gray,mauve,slate",

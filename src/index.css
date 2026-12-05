@@ -175,14 +175,24 @@ body[data-scroll-locked] {
     --purcarte-card-color: var(--card-light);
     --theme-text-muted-color: var(--secondary-foreground);
     --theme-line-muted-color: rgb(from var(--secondary-foreground) r g b / 0.8);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-shadow:
+      0 8px 30px rgba(15, 23, 42, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16);
   }
 
   .radix-themes.dark {
     --purcarte-card-color: var(--card-dark);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --glass-shadow:
+      0 8px 30px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   }
 
   .purcarte-blur {
-    @apply bg-(--purcarte-card-color)! backdrop-blur-(--purcarte-blur)!;
+    @apply bg-(--purcarte-card-color)! backdrop-blur-(--purcarte-blur)! backdrop-saturate-150!;
   }
 
   .rt-Badge-tag-transparent {
@@ -203,13 +213,23 @@ body[data-scroll-locked] {
     @apply text-shadow-sm text-shadow-(color:--accent-a4);
   }
 
-  .theme-card-style {
-    @apply rounded-lg shadow-sm shadow-(color:--gray-a4) box-border border border-(--gray-a5);
-  }
-
   .theme-text-muted {
     @apply text-(--theme-text-muted-color);
   }
+}
+
+.theme-card-style {
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+header .theme-card-style {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
 }
 
 .striped-bg-red-translucent-diagonal {

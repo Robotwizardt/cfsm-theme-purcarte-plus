@@ -279,7 +279,7 @@ export const MiniPingStrip = memo(
 
     return (
       <div className="pt-1">
-        <div className="rounded-xl border border-(--gray-a4)/60 bg-(--gray-a2)/45 px-2.5 py-2 space-y-2">
+        <div className="rounded-xl border border-white/45 dark:border-white/12 bg-white/28 dark:bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] px-2.5 py-2 space-y-2">
           {visibleItems.map((item) => {
             const pingSamples = item.points.slice(-20);
             const fallbackLossSamples = item.points.map((pt) => ({

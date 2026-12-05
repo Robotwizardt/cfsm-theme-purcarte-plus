@@ -149,8 +149,8 @@ export const NodeGrid = ({
           className={cn(
             "shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-tight",
             isOnline
-              ? "border-emerald-500/60 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5"
-              : "border-red-500/60 text-red-500 bg-red-500/5"
+              ? "border-emerald-500/65 text-emerald-700 dark:text-emerald-400 bg-emerald-500/12"
+              : "border-red-500/65 text-red-600 dark:text-red-400 bg-red-500/12"
           )}>
           {isOnline ? t("node.online") : t("node.offline")}
         </span>

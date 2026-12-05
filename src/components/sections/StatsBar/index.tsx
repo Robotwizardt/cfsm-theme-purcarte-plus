@@ -343,7 +343,7 @@ export const StatsBar = (props: StatsBarProps) => {
     <Card className="p-0 overflow-hidden my-3">
       <div
         className={cn(
-          "grid divide-y lg:divide-y-0 lg:divide-x divide-(--gray-a4)/50 text-center",
+          "grid divide-y lg:divide-y-0 lg:divide-x divide-white/35 dark:divide-white/10 text-center",
           showRemainingValue ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"
         )}>
         <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
