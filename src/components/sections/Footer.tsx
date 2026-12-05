@@ -170,38 +170,47 @@ const Footer = forwardRef<
       <Card
         className={cn(
           selectedFooterStyle !== "followContent" ? "rounded-none" : "",
-          "p-2 w-full min-w-0 flex items-center justify-center inset-shadow-sm inset-shadow-(color:--accent-a4)"
+          "px-4 py-2.5 w-full min-w-0 flex items-center justify-between inset-shadow-sm inset-shadow-(color:--accent-a4)"
         )}>
         {hasContent ? (
-          <div className="flex min-w-0 max-w-full flex-col items-center justify-center space-y-1 text-center">
-            {/* 原始内容 */}
+          <div className="flex w-full min-w-0 flex-col gap-1.5">
             {!hideFooterOriginal && (
-              <p className="flex max-w-full flex-wrap justify-center text-sm text-secondary-foreground theme-text-shadow break-words whitespace-normal">
-                {t("footer.poweredBy")}{" "}
-                <a
-                  href="https://github.com/huilang-me/CF-Server-Monitor/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={siteConfig?.version ? `v${siteConfig.version}` : undefined}
-                  className="min-w-0 text-blue-500 hover:text-blue-600 transition-colors break-words">
-                  CF Server Monitor
-                </a>
-                {" | "}
-                {t("footer.themeBy")}{" "}
-                <a
-                  href="https://github.com/Robotwizardt/cfsm-theme-purcarte-plus"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-w-0 text-blue-500 hover:text-blue-600 transition-colors break-words">
-                  PurCarte-Plus
-                </a>
-              </p>
+              <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-secondary-foreground theme-text-shadow">
+                <div className="flex items-center gap-3 tabular-nums">
+                  {siteConfig?.version ? (
+                    <span className="font-medium">V{siteConfig.version}</span>
+                  ) : null}
+                  {enableServerUptime && uptimeText && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="shrink-0" size={13} />
+                      <span>{uptimeText}</span>
+                    </span>
+                  )}
+                </div>
+                <p className="flex max-w-full flex-wrap items-center gap-1 break-words whitespace-normal">
+                  <span>{t("footer.poweredBy")}</span>
+                  <a
+                    href="https://github.com/huilang-me/CF-Server-Monitor/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-(--accent-11) hover:underline transition-colors">
+                    CF-Server-Monitor
+                  </a>
+                  <span className="opacity-50">|</span>
+                  <a
+                    href="https://github.com/Robotwizardt/cfsm-theme-purcarte-plus"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-(--accent-11) hover:underline transition-colors">
+                    PurCarte-Plus
+                  </a>
+                </p>
+              </div>
             )}
 
-            {/* 服务器运行时间 */}
-            {enableServerUptime && uptimeText && (
-              <div className="flex max-w-full items-center justify-center text-sm text-secondary-foreground theme-text-shadow">
-                <Clock className="mr-2 shrink-0" size={14} />
+            {hideFooterOriginal && enableServerUptime && uptimeText && (
+              <div className="flex max-w-full items-center justify-center text-xs text-secondary-foreground theme-text-shadow">
+                <Clock className="mr-1.5 shrink-0" size={13} />
                 <span className="min-w-0 break-words">{uptimeText}</span>
               </div>
             )}
@@ -210,13 +219,12 @@ const Footer = forwardRef<
             {customLines.map((line, index) => (
               <div
                 key={index}
-                className="max-w-full text-sm text-secondary-foreground theme-text-shadow break-words"
+                className="max-w-full text-center text-xs text-secondary-foreground theme-text-shadow break-words"
                 dangerouslySetInnerHTML={{ __html: parseMarkdown(line) }}
               />
             ))}
           </div>
         ) : (
-          // 当所有内容都被隐藏时保持最小高度
           <div className="h-2" />
         )}
       </Card>

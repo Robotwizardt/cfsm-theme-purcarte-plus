@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Languages } from "lucide-react";
+import { Globe, ChevronDown, Languages } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,15 +50,16 @@ export const LanguageSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
 
   if (!enableLanguageSwitcher) return null;
 
+  const currentLangName =
+    availableLanguages.find((l) => l.code === i18n.language)?.name ||
+    i18n.language;
+
   if (isMobile) {
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <Languages className="size-4 mr-2 text-primary" />
-          <span>
-            {availableLanguages.find((l) => l.code === i18n.language)?.name ||
-              "Language"}
-          </span>
+          <span>{currentLangName || "Language"}</span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="purcarte-blur border-(--gray-a5) rounded-xl">
           <LanguageMenuItems
@@ -73,8 +74,13 @@ export const LanguageSwitcher = ({ isMobile }: { isMobile?: boolean }) => {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Languages className="size-5 text-primary" />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2.5 gap-1.5 rounded-lg border border-(--gray-a4)/70 bg-(--gray-a2)/55 text-xs font-medium text-primary hover:bg-(--gray-a3)/80">
+          <Globe className="size-3.5 text-secondary-foreground shrink-0" />
+          <span className="whitespace-nowrap">{currentLangName}</span>
+          <ChevronDown className="size-3 text-secondary-foreground/75 shrink-0" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -762,14 +762,14 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Tampilan Desktop Bawaan"
     },
     "type": "select",
-    "options": "grid,table,compact",
+    "options": "grid,ring,table,compact,map",
     "default": "grid",
     "help": {
-      "zh-CN": "设置默认展示视图为网格、表格或紧凑型",
-      "zh-TW": "設置默認展示視圖為網格、表格或緊湊型",
-      "en": "Set default view to Grid, Table, or Compact.",
-      "ja": "デフォルト表示をグリッド、テーブル、またはコンパクトに設定します。",
-      "id": "Atur tampilan bawaan ke Grid, Tabel, atau Ringkas."
+      "zh-CN": "设置默认展示视图为条形图(grid)、环形图(ring)、列表(table)、紧凑型(compact)或地图(map)",
+      "zh-TW": "設置默認展示視圖為條形圖(grid)、環形圖(ring)、列表(table)、緊湊型(compact)或地圖(map)",
+      "en": "Set default view to Bar Grid, Ring, Table, Compact, or Map.",
+      "ja": "デフォルト表示をグリッド、リング、テーブル、コンパクト、またはマップに設定します。",
+      "id": "Atur tampilan bawaan ke Grid, Ring, Tabel, Ringkas, atau Peta."
     }
   },
   {
@@ -782,10 +782,10 @@ export const THEME_SETTINGS_SCHEMA: ThemeSchemaItem[] = [
       "id": "Tampilan Mobile Bawaan"
     },
     "type": "select",
-    "options": "grid,table,compact",
+    "options": "grid,ring,table,compact,map",
     "default": "grid",
     "help": {
-      "zh-CN": "设置移动端默认展示视图为网格、表格或紧凑型",
+      "zh-CN": "设置移动端默认展示视图为条形图(grid)、环形图(ring)、列表(table)、紧凑型(compact)或地图(map)",
       "zh-TW": "設置移動端默認展示視圖為網格、表格或緊湊型",
       "en": "Set default mobile view to Grid, Table, or Compact.",
       "ja": "モバイルのデフォルト表示をグリッド、テーブル、またはコンパクトに設定します。",

@@ -3,6 +3,7 @@ import {
   formatPrice,
   isTrafficLimitInfinite,
   parseDelimitedTags,
+  resolveRegionCode,
 } from "@/utils";
 import type { NodeData } from "@/types/node";
 import type { RpcNodeStatus } from "@/types/rpc";
@@ -16,6 +17,13 @@ type SortKey = "trafficUp" | "trafficDown" | "speedUp" | "speedDown" | null;
 type SortOrder = "asc" | "desc";
 
 export const ALL_GROUP = "__all__";
+export const ALL_REGION = "__all__";
+
+export interface RegionCountItem {
+  code: string;
+  sampleFlag: string;
+  count: number;
+}
 
 export const useNodeListCommons = () => {
   const {
@@ -30,6 +38,7 @@ export const useNodeListCommons = () => {
   const [selectedGroup, setSelectedGroup] = useState(
     defaultSelectedGroup || ALL_GROUP
   );
+  const [selectedRegion, setSelectedRegion] = useState(ALL_REGION);
   const [sortKey, setSortKey] = useState<SortKey>(null);
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
 
@@ -61,12 +70,46 @@ export const useNodeListCommons = () => {
     [getGroups]
   );
 
+  const regionCounts = useMemo<RegionCountItem[]>(() => {
+    const counts = new Map<string, RegionCountItem>();
+    for (const node of combinedNodes) {
+      if (
+        selectedGroup !== ALL_GROUP &&
+        !parseDelimitedTags(node.group).includes(selectedGroup)
+      ) {
+        continue;
+      }
+      const code = resolveRegionCode(node.region || "");
+      const existing = counts.get(code);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(code, {
+          code,
+          sampleFlag: node.region || code,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(counts.values());
+  }, [combinedNodes, selectedGroup]);
+
   const filteredNodes = useMemo(() => {
-    const nodes = combinedNodes.filter(
-      (node: NodeData & { stats?: any }) =>
-        selectedGroup === ALL_GROUP ||
-        parseDelimitedTags(node.group).includes(selectedGroup)
-    );
+    const nodes = combinedNodes.filter((node: NodeData & { stats?: any }) => {
+      if (
+        selectedGroup !== ALL_GROUP &&
+        !parseDelimitedTags(node.group).includes(selectedGroup)
+      ) {
+        return false;
+      }
+      if (
+        selectedRegion !== ALL_REGION &&
+        resolveRegionCode(node.region || "") !== selectedRegion
+      ) {
+        return false;
+      }
+      return true;
+    });
 
     if (isOfflineNodesBehind || sortKey) {
       nodes.sort((a, b) => {
@@ -105,13 +148,15 @@ export const useNodeListCommons = () => {
   }, [
     combinedNodes,
     selectedGroup,
+    selectedRegion,
     sortKey,
     sortOrder,
     isOfflineNodesBehind,
   ]);
 
   const stats = useMemo(() => {
-    const isUnfiltered = selectedGroup === ALL_GROUP;
+    const isUnfiltered =
+      selectedGroup === ALL_GROUP && selectedRegion === ALL_REGION;
     const useServerStatsSnapshot =
       isUnfiltered && cfsmStats && (!liveData || liveData === initialLiveData);
 
@@ -139,15 +184,18 @@ export const useNodeListCommons = () => {
         0
       ),
     };
-  }, [filteredNodes, selectedGroup, cfsmStats, liveData, initialLiveData]);
+  }, [filteredNodes, selectedGroup, selectedRegion, cfsmStats, liveData, initialLiveData]);
 
   return {
     loading,
     groups,
     filteredNodes,
+    regionCounts,
     stats,
     selectedGroup,
     setSelectedGroup,
+    selectedRegion,
+    setSelectedRegion,
     handleSort,
     sortKey,
     sortOrder,
@@ -156,7 +204,7 @@ export const useNodeListCommons = () => {
 
 export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: boolean }) => {
   const { stats, _liveDataReady } = node;
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
   const { cfsmSysConfig } = useNodeData();
   const showPrice = cfsmSysConfig?.show_price !== false;
   const showExpire = cfsmSysConfig?.show_expire !== false;
@@ -236,6 +284,7 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
     ...(typeof node.tags === "string" ? parseDelimitedTags(node.tags) : []),
   ];
 
+  const isZh = (i18n.language || "").toLowerCase().startsWith("zh");
   const daysLeftBadgeText =
     daysLeft === null
       ? null
@@ -243,6 +292,17 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
       ? t("node.expired")
       : daysLeft < 36500
       ? t("node.daysLeft", { daysLeft })
+      : t("node.longTerm");
+
+  const daysLeftShortText =
+    daysLeft === null
+      ? null
+      : daysLeft < 0
+      ? t("node.expired")
+      : daysLeft < 36500
+      ? isZh
+        ? `${daysLeft}天`
+        : `${daysLeft}d`
       : t("node.longTerm");
 
   const tagList = [
@@ -301,6 +361,7 @@ export const useNodeCommons = (node: NodeData & { stats?: any; _liveDataReady?: 
     price,
     daysLeft,
     daysLeftBadgeText,
+    daysLeftShortText,
     expired_at,
     trafficPercentage,
     trafficLimitEnabled,

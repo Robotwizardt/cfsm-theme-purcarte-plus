@@ -1,8 +1,12 @@
+import { useMemo } from "react";
+import { Rows3, CircleDot, Table2, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StatsBar } from "@/components/sections/StatsBar";
 import { NodeGridContainer } from "@/components/sections/NodeGrid";
 import { NodeCompactContainer } from "@/components/sections/NodeCompact";
 import { NodeTable } from "@/components/sections/NodeTable";
+import Flag from "@/components/sections/Flag";
+import { WorldMapView } from "@/components/sections/WorldMapView";
 import Loading from "@/components/loading";
 import type { NodeData } from "@/types/node";
 import { useNodeData } from "@/contexts/NodeDataContext";
@@ -19,12 +23,15 @@ import { useIsMobile } from "@/hooks/useMobile";
 import { useLocale } from "@/config/hooks";
 import { cn } from "@/utils";
 import { getAdminUrl } from "@/utils/cfsmConfig";
-import { ALL_GROUP } from "@/hooks/useNodeCommons";
+import { ALL_GROUP, ALL_REGION, type RegionCountItem } from "@/hooks/useNodeCommons";
 
 interface HomePageProps {
   filteredNodes: (NodeData & { stats?: any })[];
+  regionCounts: RegionCountItem[];
   selectedGroup: string;
   setSelectedGroup: (group: string) => void;
+  selectedRegion: string;
+  setSelectedRegion: (region: string) => void;
   stats: any;
   groups: string[];
   handleSort: (key: any) => void;
@@ -32,13 +39,16 @@ interface HomePageProps {
 
 const HomePage: React.FC<HomePageProps> = ({
   filteredNodes,
+  regionCounts,
   selectedGroup,
   setSelectedGroup,
+  selectedRegion,
+  setSelectedRegion,
   stats,
   groups,
   handleSort,
 }) => {
-  const { viewMode, statusCardsVisibility, setStatusCardsVisibility } =
+  const { viewMode, setViewMode, statusCardsVisibility, setStatusCardsVisibility } =
     useTheme();
   const { loading, error, refreshNodes } = useNodeData();
   const {
@@ -49,23 +59,67 @@ const HomePage: React.FC<HomePageProps> = ({
     selectTrafficProgressStyle,
     isShowStatsInHeader,
     mergeGroupsWithStats,
+    enableViewModeSwitcher,
+    enableTitle,
+    titleText,
+    enableLogo,
+    logoUrl,
+    logoShape,
+    siteConfig,
   } = useAppConfig();
   const { t } = useLocale();
-
   const isMobile = useIsMobile();
+  const resolvedTitle = titleText || siteConfig?.site_title || "Cloudflare Server Monitor";
+
+  const groupedSections = useMemo(() => {
+    const map = new Map<string, (NodeData & { stats?: any })[]>();
+    for (const node of filteredNodes) {
+      const rawGroup = String(node.group || "").trim();
+      const groupName = rawGroup || "DEFAULT";
+      const list = map.get(groupName);
+      if (list) {
+        list.push(node);
+      } else {
+        map.set(groupName, [node]);
+      }
+    }
+    return Array.from(map.entries()).map(([name, nodes]) => ({ name, nodes }));
+  }, [filteredNodes]);
 
   if (loading) {
     return <Loading text={t("homePage.loadingData")} />;
   }
 
   const renderContent = () => {
-    if (viewMode === "grid") {
+    if (viewMode === "map") {
       return (
-        <NodeGridContainer
-          nodes={filteredNodes}
-          enableSwap={enableSwap}
-          selectTrafficProgressStyle={selectTrafficProgressStyle}
-        />
+        <Card className="p-2 overflow-hidden">
+          <WorldMapView nodes={filteredNodes} />
+        </Card>
+      );
+    }
+    if (viewMode === "grid" || viewMode === "ring") {
+      const cardVariant = viewMode === "ring" ? "ring" : "bar";
+      return (
+        <div className="space-y-5">
+          {groupedSections.map((group) => (
+            <section key={group.name} className="space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 rounded-lg purcarte-blur border border-(--gray-a4)/60 px-2.5 py-1 text-xs font-semibold tracking-wider text-primary">
+                <span className="text-(--accent-10)">#</span>
+                <span>{group.name.toUpperCase()}</span>
+                <span className="text-secondary-foreground/85 tabular-nums">
+                  [{group.nodes.length}]
+                </span>
+              </div>
+              <NodeGridContainer
+                nodes={group.nodes}
+                enableSwap={enableSwap}
+                selectTrafficProgressStyle={selectTrafficProgressStyle}
+                cardVariant={cardVariant}
+              />
+            </section>
+          ))}
+        </div>
       );
     }
     if (viewMode === "compact") {
@@ -85,7 +139,118 @@ const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="fade-in my-4">
+    <div className="fade-in my-4 space-y-3">
+      <Card className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            {enableLogo && logoUrl && (
+              <img
+                src={logoUrl}
+                alt="logo"
+                className={
+                  logoShape === "original"
+                    ? "h-6 w-auto object-contain shrink-0"
+                    : "h-6 w-6 rounded-full object-cover shrink-0"
+                }
+              />
+            )}
+            <span className="font-mono text-base font-bold text-(--accent-10) shrink-0">
+              $
+            </span>
+            {enableTitle && (
+              <h1 className="text-base sm:text-lg font-bold tracking-tight truncate">
+                {resolvedTitle}
+              </h1>
+            )}
+          </div>
+
+          {enableViewModeSwitcher && (
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-(--gray-a4)/60 bg-(--gray-a2)/55 p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  viewMode === "grid" || viewMode === "compact"
+                    ? "bg-(--accent-9) text-white shadow-xs"
+                    : "text-secondary-foreground hover:text-primary"
+                )}>
+                <Rows3 className="size-3.5" />
+                <span>{t("header.barChart", { defaultValue: "条形图" })}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("ring")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  viewMode === "ring"
+                    ? "bg-(--accent-9) text-white shadow-xs"
+                    : "text-secondary-foreground hover:text-primary"
+                )}>
+                <CircleDot className="size-3.5" />
+                <span>{t("header.ringChart", { defaultValue: "环形图" })}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  viewMode === "table"
+                    ? "bg-(--accent-9) text-white shadow-xs"
+                    : "text-secondary-foreground hover:text-primary"
+                )}>
+                <Table2 className="size-3.5" />
+                <span>{t("header.table")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("map")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  viewMode === "map"
+                    ? "bg-(--accent-9) text-white shadow-xs"
+                    : "text-secondary-foreground hover:text-primary"
+                )}>
+                <Globe className="size-3.5" />
+                <span>{t("header.map", { defaultValue: "地图" })}</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {regionCounts.length > 0 && (
+          <div className="pt-3 mt-3 border-t border-(--gray-a4)/45 flex flex-wrap items-center gap-2">
+            {regionCounts.map((region) => {
+              const active = selectedRegion === region.code;
+              return (
+                <button
+                  key={region.code}
+                  type="button"
+                  onClick={() =>
+                    setSelectedRegion(active ? ALL_REGION : region.code)
+                  }
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    active
+                      ? "border-(--accent-9) bg-(--accent-9) text-white shadow-xs"
+                      : "border-(--gray-a4)/70 bg-(--gray-a2)/55 text-primary hover:bg-(--gray-a3)/80"
+                  )}>
+                  <Flag flag={region.sampleFlag} size="4" />
+                  <span>{region.code}</span>
+                  <span
+                    className={cn(
+                      "tabular-nums",
+                      active ? "text-white/90" : "text-secondary-foreground"
+                    )}>
+                    {region.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
       {enableStatsBar && (!isShowStatsInHeader || isMobile) && (
         <StatsBar
           displayOptions={statusCardsVisibility}
@@ -102,9 +267,11 @@ const HomePage: React.FC<HomePageProps> = ({
         />
       )}
 
-      {enableGroupedBar && !mergeGroupsWithStats && (
-        <div className="flex purcarte-blur theme-card-style overflow-auto whitespace-nowrap overflow-x-auto items-center min-w-[300px] text-primary space-x-4 px-4 my-4">
-          <span>{t("group.name")}</span>
+      {enableGroupedBar && !mergeGroupsWithStats && groups.length > 2 && (
+        <div className="flex purcarte-blur theme-card-style overflow-auto whitespace-nowrap overflow-x-auto items-center min-w-[300px] text-primary space-x-2 px-4 py-2">
+          <span className="text-xs font-medium text-secondary-foreground mr-1">
+            {t("group.name")}
+          </span>
           {groups?.map((group: string) => (
             <Button
               key={group}
@@ -118,7 +285,7 @@ const HomePage: React.FC<HomePageProps> = ({
       )}
 
       <div className={cn("space-y-4", viewMode === "table" && "-mx-2 -mb-2")}>
-        {filteredNodes.length > 0 ? (
+        {filteredNodes.length > 0 || viewMode === "map" ? (
           renderContent()
         ) : (
           <div className="flex flex-grow items-center justify-center">

@@ -74,7 +74,7 @@ export const NodeDetailModal = ({ node, onClose }: NodeDetailModalProps) => {
 interface NodeDisplayContainerProps {
   nodes: NodeData[];
   children: (node: NodeData, onShowDetails: () => void) => React.ReactNode;
-  viewType?: "grid" | "compact";
+  viewType?: "grid" | "ring" | "compact";
 }
 
 export const NodeDisplayContainer = ({
@@ -83,11 +83,15 @@ export const NodeDisplayContainer = ({
   viewType = "grid",
 }: NodeDisplayContainerProps) => {
   const [selectedNode, setSelectedNode] = useState<NodeData | null>(null);
+  const gridLayoutClass =
+    viewType === "compact"
+      ? "grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5";
 
   return (
     <>
       <div
-        className="node-live-surface grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4"
+        className={`node-live-surface grid ${gridLayoutClass}`}
         data-view-type={viewType}>
         {nodes.map((node) => children(node, () => setSelectedNode(node)))}
       </div>

@@ -89,7 +89,7 @@ function processData(
   return { formattedData, arcsData, totalCount: count };
 }
 
-export function EarthGlobe() {
+function useEarthGlobeData() {
   const { nodes } = useNodeData();
   const { geo } = useUserGeo();
   const {
@@ -102,36 +102,21 @@ export function EarthGlobe() {
     earthGlobeLogoShape,
   } = useAppConfig();
   const { appearance } = useTheme();
-  const { t } = useLocale();
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
-  const [globeReady, setGlobeReady] = useState(false);
-
-  // 监听来自 Header 按钮的自定义事件
-  useEffect(() => {
-    const handler = () => setModalOpen((prev) => !prev);
-    window.addEventListener("toggle-earth-globe", handler);
-    return () => window.removeEventListener("toggle-earth-globe", handler);
-  }, []);
-
-  // 判断当前是否是暗色模式
   const isDark = useMemo(() => {
     if (appearance === "dark") return true;
     if (appearance === "light") return false;
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }, [appearance]);
 
-  // 获取主题色
   const themeColor = useMemo(() => {
     const cssColor = getComputedStyle(document.documentElement)
-        .getPropertyValue("--accent-9")
-        .trim();
-    const storedColor = localStorage.getItem('color')?.replace(/"/g, '');
+      .getPropertyValue("--accent-9")
+      .trim();
+    const storedColor = localStorage.getItem("color")?.replace(/"/g, "");
     return cssColor || storedColor || "#3b82f6";
-  }, [isDark, modalOpen]);
+  }, [isDark]);
 
-  // 背景配置
   const bgConfig = useMemo(() => {
     const bg = "rgba(0, 0, 0, 0)";
     if (isDark) {
@@ -161,7 +146,6 @@ export function EarthGlobe() {
     themeColor,
   ]);
 
-  // 处理节点数据
   const { formattedData, arcsData, totalCount } = useMemo(() => {
     const userLat = geo.lat || 35.8617;
     const userLng = geo.lng || 104.1954;
@@ -176,6 +160,41 @@ export function EarthGlobe() {
     }
     return processData(nodes, userLat, userLng, userCity);
   }, [nodes, geo, enableSoloPlay]);
+
+  return {
+    geo,
+    bgConfig,
+    themeColor,
+    formattedData,
+    arcsData,
+    totalCount,
+    earthGlobeLogoUrl,
+    earthGlobeLogoShape,
+  };
+}
+
+export function EarthGlobe() {
+  const { t } = useLocale();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [globeReady, setGlobeReady] = useState(false);
+  const {
+    geo,
+    bgConfig,
+    themeColor,
+    formattedData,
+    arcsData,
+    totalCount,
+    earthGlobeLogoUrl,
+    earthGlobeLogoShape,
+  } = useEarthGlobeData();
+
+  // 监听来自 Header 按钮的自定义事件
+  useEffect(() => {
+    const handler = () => setModalOpen((prev) => !prev);
+    window.addEventListener("toggle-earth-globe", handler);
+    return () => window.removeEventListener("toggle-earth-globe", handler);
+  }, []);
 
   const handleCloseModal = useCallback((e: React.MouseEvent) => {
     const target = e.target as HTMLElement;

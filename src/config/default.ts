@@ -240,8 +240,8 @@ export const allColors: ColorType[] = [
 export type AppearanceType = "light" | "dark" | "system";
 export const allAppearance: AppearanceType[] = ["light", "dark", "system"];
 
-export type ViewModeType = "grid" | "table" | "compact";
-export const allViewModes: ViewModeType[] = ["grid", "table", "compact"];
+export type ViewModeType = "grid" | "ring" | "table" | "compact" | "map";
+export const allViewModes: ViewModeType[] = ["grid", "ring", "table", "compact", "map"];
 
 export type SiteStatus =
   | "public"

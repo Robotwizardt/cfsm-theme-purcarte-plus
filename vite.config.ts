@@ -67,6 +67,7 @@ export default defineConfig(({ mode }) => {
     "/api": { target, changeOrigin: true, ws: true, secure: true },
     "/flags": { target, changeOrigin: true, secure: true },
     "/os-icons": { target, changeOrigin: true, secure: true },
+    "/files": { target, changeOrigin: true, secure: true },
   };
 
   return {

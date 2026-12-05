@@ -57,9 +57,12 @@ const AppRoutes = ({
     loading,
     groups,
     filteredNodes,
+    regionCounts,
     stats,
     selectedGroup,
     setSelectedGroup,
+    selectedRegion,
+    setSelectedRegion,
     handleSort,
   } = useNodeListCommons();
   const { statusCardsVisibility, setStatusCardsVisibility } = useTheme();
@@ -140,8 +143,11 @@ const AppRoutes = ({
                       }}>
                       <HomePage
                         filteredNodes={filteredNodes}
+                        regionCounts={regionCounts}
                         selectedGroup={selectedGroup}
                         setSelectedGroup={setSelectedGroup}
+                        selectedRegion={selectedRegion}
+                        setSelectedRegion={setSelectedRegion}
                         stats={stats}
                         groups={groups}
                         handleSort={handleSort}

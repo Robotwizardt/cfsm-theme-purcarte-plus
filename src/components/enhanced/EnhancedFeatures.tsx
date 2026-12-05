@@ -12,7 +12,6 @@ import "./enhanced.css";
 export function EnhancedFeatures() {
   const {
     enableWelcomeBubble,
-    enableFinanceWidget,
     enableEarthGlobe,
     enableScrollHelpers,
     enableProtection,
@@ -30,7 +29,7 @@ export function EnhancedFeatures() {
   return (
     <>
       {enableWelcomeBubble && <WelcomeBubble />}
-      {enableFinanceWidget && <FinanceWidget />}
+      <FinanceWidget />
       {enableEarthGlobe && <EarthGlobe />}
       {enableScrollHelpers && <ScrollHelpers />}
       {enableAnnouncement && <AnnouncementModal />}

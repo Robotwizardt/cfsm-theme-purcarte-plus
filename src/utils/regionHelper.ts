@@ -643,3 +643,25 @@ export const getRegionDisplayName = (
 export const getSupportedRegions = (): string[] => {
   return Object.keys(emojiToRegionMap);
 };
+
+export const resolveRegionCode = (flag: string): string => {
+  const chars = Array.from(flag || "");
+  if (chars.length === 2) {
+    const codePoint1 = chars[0].codePointAt(0)!;
+    const codePoint2 = chars[1].codePointAt(0)!;
+    if (
+      codePoint1 >= 0x1f1e6 &&
+      codePoint1 <= 0x1f1ff &&
+      codePoint2 >= 0x1f1e6 &&
+      codePoint2 <= 0x1f1ff
+    ) {
+      return `${String.fromCodePoint(codePoint1 - 0x1f1e6 + 0x41)}${String.fromCodePoint(
+        codePoint2 - 0x1f1e6 + 0x41
+      )}`;
+    }
+  }
+  if (flag && flag.length === 2 && /^[a-zA-Z]{2}$/.test(flag)) {
+    return flag.toUpperCase();
+  }
+  return "UN";
+};

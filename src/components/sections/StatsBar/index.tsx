@@ -80,8 +80,9 @@ export const StatsBar = (props: StatsBarProps) => {
   } = useAppConfig();
   const isMobile = useIsMobile();
   const { t } = useLocale();
-  const { nodes } = useNodeData();
+  const { nodes, cfsmSysConfig } = useNodeData();
   const nodesForFinance = financeNodes ?? nodes;
+  const showRemainingValue = cfsmSysConfig?.show_price !== false;
   const [financeCurrency, setFinanceCurrency] = useState(
     () => localStorage.getItem("fin_currency") || "CNY"
   );
@@ -90,15 +91,14 @@ export const StatsBar = (props: StatsBarProps) => {
     return stored === null ? true : stored === "true";
   });
   const showFinanceStats =
-    enableFinanceWidget &&
-    (displayOptions.assetValue || displayOptions.monthlyExpense);
+    showRemainingValue ||
+    (enableFinanceWidget &&
+      (displayOptions.assetValue || displayOptions.monthlyExpense));
   const { rates } = useExchangeRates(financeCurrency, showFinanceStats);
   const financeSymbol = CURRENCY_SYMBOLS[financeCurrency] || financeCurrency;
   const configuredFreeTag = normalizeFreeTag(freeTag);
 
   useEffect(() => {
-    if (!enableFinanceWidget) return;
-
     const handleCurrencyChange = (event: Event) => {
       const next =
         (event as CustomEvent<string>).detail ||
@@ -140,7 +140,7 @@ export const StatsBar = (props: StatsBarProps) => {
       );
       window.removeEventListener("storage", handleStorage);
     };
-  }, [enableFinanceWidget]);
+  }, []);
 
   const financeSummary = useMemo(() => {
     let totalPrice = 0;
@@ -299,14 +299,7 @@ export const StatsBar = (props: StatsBarProps) => {
     t,
   ]);
 
-  const hasVisibleStats =
-    displayOptions.currentTime ||
-    displayOptions.currentOnline ||
-    displayOptions.regionOverview ||
-    displayOptions.trafficOverview ||
-    displayOptions.networkSpeed ||
-    (enableFinanceWidget &&
-      (displayOptions.assetValue || displayOptions.monthlyExpense));
+  const offlineCount = Math.max(0, stats.totalCount - stats.onlineCount);
 
   if (isShowStatsInHeader && !isMobile) {
     return (
@@ -346,73 +339,102 @@ export const StatsBar = (props: StatsBarProps) => {
     );
   }
 
-  const getGridTemplateColumns = () => {
-    if (!isMobile) {
-      return `repeat(auto-fit, minmax(${showFinanceStats ? "120px" : "100px"}, 1fr))`;
-    }
-    const visibleCount =
-      resolvedStats.length +
-      (displayOptions.currentTime ? 1 : 0) +
-      (enableGroupedBar && mergeGroupsWithStats ? 1 : 0);
-
-    if (showFinanceStats) return "repeat(2, minmax(0, 1fr))";
-    return visibleCount >= 5
-      ? "repeat(3, minmax(0, 1fr))"
-      : "repeat(2, minmax(0, 1fr))";
-  };
-
   return (
-    <Card
-      className={cn(
-        "relative flex items-center text-primary my-4",
-        isMobile ? "text-xs p-2" : "text-sm px-4 min-w-[300px] min-h-[5rem]"
-      )}>
+    <Card className="p-0 overflow-hidden my-3">
       <div
-        className="grid w-full gap-2 text-center items-center py-3"
-        style={{
-          gridTemplateColumns: getGridTemplateColumns(),
-          gridAutoRows: "min-content",
-        }}>
-        {enableGroupedBar && mergeGroupsWithStats && (
-          <div className="flex flex-col items-center">
-            <GroupSelector
-              groups={groups}
-              selectedGroup={selectedGroup}
-              onSelectGroup={onSelectGroup}
-            />
-          </div>
-        )}
-
-        {hasVisibleStats ? (
-          <>
-            {displayOptions.currentTime && (
-              <CurrentTimeChip isMobile={isMobile} />
-            )}
-            {resolvedStats.map(({ key, ...rest }) => (
-              <StatChip key={key} {...rest} isMobile={isMobile} />
-            ))}
-          </>
-        ) : (
-          <span className="text-xs text-secondary-foreground">
-            {t("statsBar.statsHidden")}
+        className={cn(
+          "grid divide-y lg:divide-y-0 lg:divide-x divide-(--gray-a4)/50 text-center",
+          showRemainingValue ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"
+        )}>
+        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-xs font-medium text-secondary-foreground">
+            {t("statsBar.servers", { defaultValue: "服务器" })}
           </span>
+          <div className="text-sm font-semibold tabular-nums">
+            {loading ? (
+              "..."
+            ) : (
+              <>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  {t("node.online")}:{stats.onlineCount}
+                </span>
+                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
+                <span className="text-rose-500/85">
+                  {t("node.offline")}:{offlineCount}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-xs font-medium text-secondary-foreground">
+            {t("statsBar.traffic")}
+          </span>
+          <div className="text-sm font-semibold tabular-nums">
+            {loading ? (
+              "..."
+            ) : (
+              <>
+                <span className="text-rose-500 dark:text-rose-400">
+                  {t("node.downloadPrefix")} {formatBytes(stats.totalTrafficDown)}
+                </span>
+                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
+                <span className="text-sky-600 dark:text-sky-400">
+                  {t("node.uploadPrefix")} {formatBytes(stats.totalTrafficUp)}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="px-4 py-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-xs font-medium text-secondary-foreground">
+            {t("statsBar.networkSpeed")}
+          </span>
+          <div className="text-sm font-semibold tabular-nums">
+            {loading ? (
+              "..."
+            ) : (
+              <>
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  {t("node.downloadPrefix")} {formatBytes(stats.currentSpeedDown, true)}
+                </span>
+                <span className="mx-1.5 text-(--gray-a7) font-normal">|</span>
+                <span className="text-sky-600 dark:text-sky-400">
+                  {t("node.uploadPrefix")} {formatBytes(stats.currentSpeedUp, true)}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {showRemainingValue && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("toggle-finance-widget"))}
+            className="px-4 py-3 flex flex-col items-center justify-center gap-1 hover:bg-(--gray-a2)/45 transition-colors cursor-pointer">
+            <span className="text-xs font-medium text-secondary-foreground">
+              {t("statsBar.remainingValue", { defaultValue: "剩余价值" })}
+            </span>
+            <div className="text-sm font-semibold tabular-nums text-rose-500 dark:text-rose-400">
+              {loading ? (
+                "..."
+              ) : (
+                <>
+                  <span>
+                    {financeSymbol}
+                    {financeSummary.totalRemainingValue.toFixed(2)}
+                  </span>
+                  <span className="text-[11px] font-medium text-secondary-foreground ml-1">
+                    {financeCurrency}
+                  </span>
+                </>
+              )}
+            </div>
+          </button>
         )}
       </div>
-      <div className="absolute right-2 top-2">
-        <StatsToggleMenu
-          displayOptions={displayOptions}
-          setDisplayOptions={setDisplayOptions}
-        />
-      </div>
-      {enableSortControl && (
-        <div className="absolute right-2">
-          <SortToggleMenu
-            onSort={handleSort}
-            sortKey={sortKey}
-            sortDirection={sortDirection}
-          />
-        </div>
-      )}
     </Card>
   );
 };

@@ -66,9 +66,10 @@ export function parseCfsmPrice(raw: unknown): number {
   if (raw === null || raw === undefined) return 0;
   const text = String(raw).trim();
   if (!text) return 0;
-  if (text === "0" || text === "-1") return -1;
   const num = Number.parseFloat(text);
-  return Number.isFinite(num) && num > 0 ? num : 0;
+  if (!Number.isFinite(num)) return 0;
+  if (num === -1 || num === 0) return -1;
+  return num > 0 ? num : 0;
 }
 
 export function parseBillingCycleDays(raw: unknown): number {
